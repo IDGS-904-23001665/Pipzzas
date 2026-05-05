@@ -1,0 +1,180 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Nueva Compra{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Compras</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Nuevo registro</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-8">
+
+    <div class="flex items-center gap-3 mb-6 pb-3 border-b-2 border-orange-200">
+        <div class="w-1 h-8 bg-orange-500 rounded-full"></div>
+        <h3 class="text-xl font-black text-gray-800">Nueva Compra</h3>
+    </div>
+
+    <form method="POST" action="{{ url_for('compras.nueva') }}" class="space-y-8" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="max-w-md">
+            <label class="block mb-2 text-sm font-bold text-gray-700">
+                Proveedor <span class="text-orange-500">*</span>
+            </label>
+            <select name="proveedor_id" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                       focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                       transition-all duration-200 cursor-pointer hover:border-orange-300">
+                <option value="">— Selecciona un proveedor —</option>
+                {% for p in proveedores %}
+                <option value="{{ p.id }}">{{ p.nombre }}</option>
+                {% endfor %}
+            </select>
+            {% for error in form.proveedor_id.errors %}
+            <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                {{ error }}
+            </p>
+            {% endfor %}
+        </div>
+
+        <div>
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-1 h-5 bg-orange-400 rounded-full"></div>
+                <h4 class="text-md font-black text-gray-800">Insumo a comprar</h4>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl">
+
+                <div class="sm:col-span-2">
+                    <label class="block mb-2 text-xs font-bold text-gray-600 uppercase tracking-wide">
+                        Insumo <span class="text-orange-500">*</span>
+                    </label>
+                    <select name="materia_id" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                               focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                               transition-all duration-200 cursor-pointer hover:border-orange-300">
+                        <option value="">— Selecciona un insumo —</option>
+                        {% for m in materias %}
+                        <option value="{{ m.id }}">{{ m.nombre }} (unidad base: {{ m.unidad_base }})</option>
+                        {% endfor %}
+                    </select>
+                    {% for error in form.materia_id.errors %}
+                    <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+                    <div class="mt-2 flex items-center gap-2">
+                        <div class="w-1 h-1 bg-orange-400 rounded-full"></div>
+                        <p class="text-xs text-orange-600">
+                            La unidad base es cómo se lleva el inventario internamente (kg, litros, piezas…).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group">
+                    {{ macros.input_field(form.cantidad, 'Ej. 2') }}
+                    <div class="mt-2 flex items-center gap-2">
+                        <div class="w-1 h-1 bg-orange-400 rounded-full"></div>
+                        <p class="text-xs text-orange-600">
+                            ¿Cuántas unidades de compra adquiriste? Ej. 2 costales.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group">
+                    {{ macros.input_field(form.unidad_compra, 'Ej. costal, caja, botella, kg…') }}
+                    <div class="mt-2 flex items-center gap-2">
+                        <div class="w-1 h-1 bg-orange-400 rounded-full"></div>
+                        <p class="text-xs text-orange-600">
+                            ¿En qué presentación te lo vendió el proveedor?
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <label class="block mb-2 text-xs font-bold text-gray-600 uppercase tracking-wide">
+                        Equivalencia a unidad base <span class="text-orange-500">*</span>
+                    </label>
+                    <input type="number" name="equivalencia_unidad_base" step="0.01" min="0.01" max="1000" value="1"
+                        class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                               focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                               transition-all duration-200 group-hover:border-orange-300">
+                    {% for error in form.equivalencia_unidad_base.errors %}
+                    <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+                    <div class="mt-2 flex items-start gap-2">
+                        <div class="w-1 h-1 bg-orange-400 rounded-full mt-1.5"></div>
+                        <p class="text-xs text-orange-600">
+                            ¿Cuántas unidades base contiene 1 unidad de compra?
+                            <br>
+                            <span class="font-bold">Ej.</span> 1 costal = 50 kg → escribe <strong
+                                class="text-orange-700">50</strong>.
+                            Si compras directo en kg → deja <strong class="text-orange-700">1</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <label class="block mb-2 text-xs font-bold text-gray-600 uppercase tracking-wide">
+                        Costo por unidad de compra ($) <span class="text-orange-500">*</span>
+                    </label>
+                    <input type="number" name="costo_unitario" step="0.01" min="0" max="500" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                               focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                               transition-all duration-200 group-hover:border-orange-300" placeholder="Ej. 450.00">
+                    {% for error in form.costo_unitario.errors %}
+                    <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+                    <div class="mt-2 flex items-center gap-2">
+                        <div class="w-1 h-1 bg-orange-400 rounded-full"></div>
+                        <p class="text-xs text-orange-600">
+                            ¿Cuánto cuesta 1 unidad de compra? Ej. $450 por costal.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="flex gap-3 pt-4 flex-wrap border-t-2 border-orange-100 pt-6">
+            <button type="submit" name="confirmar" value="0" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                       text-sm rounded-xl px-6 py-3 transition-all duration-200 hover:shadow-md">
+                Guardar como Pendiente
+            </button>
+            <button type="submit" name="confirmar" value="1" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                       text-sm rounded-xl px-6 py-3 transition-all duration-200 
+                       shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                Guardar y Confirmar
+            </button>
+            <a href="{{ url_for('compras.listado') }}" class="bg-white border-2 border-orange-200 hover:bg-orange-50 text-gray-700 font-semibold
+                       text-sm rounded-xl px-6 py-3 transition-all duration-200">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('input[type="number"]').forEach(function (input) {
+            input.addEventListener('input', function () {
+                const max = parseFloat(this.getAttribute('max'));
+                const min = parseFloat(this.getAttribute('min'));
+                if (!isNaN(max) && parseFloat(this.value) > max) {
+                    this.value = max;
+                }
+                if (!isNaN(min) && parseFloat(this.value) < min) {
+                    this.value = min;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

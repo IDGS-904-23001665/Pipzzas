@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+{% block title %}Agregar al Menú desde Receta{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Gestión de Menú</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Desde Receta</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-8">
+
+    <div class="flex items-center gap-3 mb-6 pb-3 border-b-2 border-orange-200">
+        <div class="w-1 h-8 bg-orange-500 rounded-full"></div>
+        <div>
+            <h3 class="text-xl font-black text-gray-800">Agregar al Menú desde Receta</h3>
+            <p class="text-xs text-gray-500 mt-0.5">
+                Selecciona una pizza/producto que ya tenga receta registrada para agregarlo al menú online.
+            </p>
+        </div>
+    </div>
+
+    {% if not recetas %}
+    <div class="flex flex-col items-center gap-3 py-12 text-center">
+        <svg class="w-14 h-14 text-orange-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0
+                     00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2
+                     2 0 012 2" />
+        </svg>
+        <p class="text-orange-400 font-bold text-sm">Todas las recetas ya están en el menú online.</p>
+        <a href="{{ url_for('gestion_menu.listado') }}"
+            class="mt-2 text-xs font-bold text-orange-500 hover:text-orange-700 underline">
+            Volver al menú
+        </a>
+    </div>
+
+    {% else %}
+
+    <form method="POST" action="{{ url_for('gestion_menu.desde_receta') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-5">
+            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-2">
+                Producto / Receta <span class="text-orange-500">*</span>
+            </label>
+            <select name="id_producto" id="sel_producto" required onchange="rellenarPrecio(this)" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                           focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                           transition-all duration-200 cursor-pointer hover:border-orange-300">
+                <option value="">— Selecciona una pizza/producto —</option>
+                {% for r in recetas %}
+                <option value="{{ r.id_producto }}" data-precio="{{ r.precio }}" data-desc="{{ r.descripcion or '' }}">
+                    {{ r.nombre }}
+                    {% if r.descripcion %} — {{ r.descripcion }}{% endif %}
+                    (${{ '%.2f'|format(r.precio) }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="bloque_desc" class="mb-5 hidden">
+            <div class="bg-orange-50 border border-orange-200 rounded-xl p-3">
+                <p class="text-xs font-bold text-orange-600 uppercase tracking-wide mb-1">Descripción del producto</p>
+                <p id="txt_desc" class="text-sm text-gray-700"></p>
+            </div>
+        </div>
+
+        <div class="mb-5">
+            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-2">
+                Categoría en el menú <span class="text-orange-500">*</span>
+            </label>
+            <select name="categoria" required class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                           focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                           transition-all duration-200 cursor-pointer hover:border-orange-300">
+                <option value="">— Selecciona —</option>
+                <option value="Pizzas" selected>Pizzas</option>
+                <option value="Bebidas">Bebidas</option>
+                <option value="Extras">Extras</option>
+            </select>
+        </div>
+
+        <div class="mb-5">
+            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-2">
+                Precio de venta online <span class="text-orange-500">*</span>
+            </label>
+            <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-orange-400 font-bold">$</span>
+                <input type="number" step="0.01" min="0.01" name="precio" id="inp_precio" required class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                              focus:ring-orange-500 focus:border-orange-500 block w-full pl-8 p-3 outline-none
+                              transition-all duration-200" placeholder="0.00">
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Se prellenará con el precio de la receta, puedes modificarlo.</p>
+        </div>
+
+        <div class="flex items-center gap-3 p-4 bg-orange-50/50 rounded-xl border border-orange-200 mb-6">
+            <input type="checkbox" name="visible_online" id="visible_online" value="1" checked
+                class="w-5 h-5 text-orange-500 border-orange-300 rounded focus:ring-orange-500">
+            <label for="visible_online" class="text-sm font-bold text-gray-700">
+                Visible en la tienda online al publicar
+            </label>
+        </div>
+
+        <div class="flex gap-3 pt-4 border-t-2 border-orange-100">
+            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                           text-sm rounded-xl px-6 py-3 transition-all duration-200
+                           shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                Agregar al menú
+            </button>
+            <a href="{{ url_for('gestion_menu.listado') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold
+                      text-sm rounded-xl px-6 py-3 transition-all duration-200 hover:shadow-md">
+                Cancelar
+            </a>
+        </div>
+    </form>
+    {% endif %}
+
+</div>
+
+<script>
+    function rellenarPrecio(sel) {
+        const opt = sel.options[sel.selectedIndex];
+        const precio = opt.getAttribute('data-precio');
+        const desc = opt.getAttribute('data-desc');
+
+        if (precio) {
+            document.getElementById('inp_precio').value = parseFloat(precio).toFixed(2);
+        } else {
+            document.getElementById('inp_precio').value = '';
+        }
+
+        const bloqueDesc = document.getElementById('bloque_desc');
+        const txtDesc = document.getElementById('txt_desc');
+        if (desc && desc.trim() !== '') {
+            txtDesc.innerText = desc;
+            bloqueDesc.classList.remove('hidden');
+        } else {
+            bloqueDesc.classList.add('hidden');
+        }
+    }
+</script>
+{% endblock %}

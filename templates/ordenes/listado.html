@@ -1,0 +1,243 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Órdenes de Producción{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Órdenes de Producción</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Listado</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div
+            class="bg-gradient-to-br from-white to-amber-50 rounded-2xl shadow-md border-l-4 border-amber-500 p-4 text-center">
+            <p class="text-3xl font-black text-amber-600">{{ contadores.PENDIENTE }}</p>
+            <p class="text-xs font-bold text-gray-500 mt-1 uppercase tracking-wider">Pendientes</p>
+        </div>
+        <div
+            class="bg-gradient-to-br from-white to-blue-50 rounded-2xl shadow-md border-l-4 border-blue-500 p-4 text-center">
+            <p class="text-3xl font-black text-blue-600">{{ contadores.EN_PROCESO }}</p>
+            <p class="text-xs font-bold text-gray-500 mt-1 uppercase tracking-wider">En Proceso</p>
+        </div>
+        <div
+            class="bg-gradient-to-br from-white to-green-50 rounded-2xl shadow-md border-l-4 border-green-500 p-4 text-center">
+            <p class="text-3xl font-black text-green-600">{{ contadores.COMPLETADA }}</p>
+            <p class="text-xs font-bold text-gray-500 mt-1 uppercase tracking-wider">Completadas hoy</p>
+        </div>
+        <div
+            class="bg-gradient-to-br from-white to-red-50 rounded-2xl shadow-md border-l-4 border-red-500 p-4 text-center">
+            <p class="text-3xl font-black text-red-500">{{ contadores.CANCELADA }}</p>
+            <p class="text-xs font-bold text-gray-500 mt-1 uppercase tracking-wider">Canceladas</p>
+        </div>
+    </div>
+
+    {% set ordenes_auto = ordenes | selectattr('es_automatica') | selectattr('estado', 'in', ['PENDIENTE',
+    'EN_PROCESO']) | list %}
+    {% if ordenes_auto %}
+    <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border-l-4 border-red-500 shadow-md">
+        <svg class="w-5 h-5 shrink-0 text-red-500 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742
+                   2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1
+                   1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+        </svg>
+        <div>
+            <p class="text-sm font-black text-red-700">
+                ¡Atención! {{ ordenes_auto | length }}
+                orden{{ 'es' if ordenes_auto | length > 1 else '' }}
+                pendiente{{ 's' if ordenes_auto | length > 1 else '' }}
+                generada{{ 's' if ordenes_auto | length > 1 else '' }}
+                automáticamente por ventas — sin stock disponible:
+            </p>
+            <ul class="mt-1 space-y-0.5">
+                {% for o in ordenes_auto %}
+                <li class="text-xs text-red-600 font-semibold flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full shrink-0"></span>
+                    {{ o.folio }} — {{ o.producto }}
+                    <span class="text-red-400">({{ o.cantidad }} unidad{{ 'es' if o.cantidad > 1 else '' }})</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <p class="mt-2 text-xs text-red-500 font-semibold">
+                Inicia estas órdenes para reponer el stock y poder entregar los pedidos.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+                <h2 class="text-sm font-black text-gray-800 uppercase tracking-wider">Listado de Órdenes</h2>
+            </div>
+            {% if current_user.rol.nombre in ['PRODUCCION'] %}
+            <a href="{{ url_for('ordenes.nueva') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                      text-sm font-bold rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Nueva Orden
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+            <table class="w-full text-sm text-left text-gray-700">
+                <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                    <tr class="font-extrabold">
+                        <th class="px-4 py-3">Folio</th>
+                        <th class="px-4 py-3">Producto</th>
+                        <th class="px-4 py-3">Cantidad</th>
+                        <th class="px-4 py-3">Fecha</th>
+                        <th class="px-4 py-3">Estado</th>
+                        <th class="px-4 py-3">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-orange-100">
+                    {% for o in ordenes %}
+                    <tr class="hover:bg-orange-50/50 transition-all duration-150
+                               {% if o.es_automatica and o.estado in ['PENDIENTE', 'EN_PROCESO'] %}
+                               bg-red-50/40 border-l-2 border-red-400
+                               {% endif %}">
+                        <td class="px-4 py-3 font-mono text-xs font-bold rounded-l-lg">
+                            <div class="flex items-center gap-1.5">
+                                <span class="{% if o.es_automatica %}text-red-600{% else %}text-orange-600{% endif %}">
+                                    {{ o.folio }}
+                                </span>
+                                {% if o.es_automatica and o.estado in ['PENDIENTE', 'EN_PROCESO'] %}
+                                <span class="bg-red-100 text-red-700 text-[10px] font-black
+                                             px-1.5 py-0.5 rounded-md border border-red-200
+                                             whitespace-nowrap">
+                                    Auto
+                                </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 font-bold text-gray-800">{{ o.producto }}</td>
+                        <td class="px-4 py-3 font-semibold text-gray-700">{{ o.cantidad }}</td>
+                        <td class="px-4 py-3 text-orange-500 font-semibold text-xs">
+                            {{ macros.fecha(o.fecha_creacion) }}
+                        </td>
+                        <td class="px-4 py-3">
+                            {{ macros.badge_estado(o.estado) }}
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <a href="{{ url_for('ordenes.detalle', id=o.id_orden) }}"
+                                    class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                                    Ver Detalle
+                                </a>
+                                {% if o.estado not in ('COMPLETADA', 'CANCELADA')
+                                and current_user.rol.nombre in ['ADMINISTRADOR', 'PRODUCCION'] %}
+                                <button type="button"
+                                    onclick="abrirModalEstado({{ o.id_orden }}, '{{ o.folio }}', '{{ o.estado }}')"
+                                    class="text-xs font-bold transition-colors
+                                               {% if o.es_automatica and o.estado == 'PENDIENTE' %}
+                                               text-red-600 hover:text-red-800
+                                               {% else %}
+                                               text-orange-600 hover:text-orange-800
+                                               {% endif %}">
+                                    Cambiar Estado
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    {{ macros.empty_clientes(6, 'Sin órdenes registradas.') }}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modal-estado" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Actualizar Estado de Orden</h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">
+            Folio: <span id="modal-folio" class="font-bold text-orange-600"></span>
+        </p>
+
+        <div id="aviso-mp" class="hidden mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200
+                                   text-xs text-amber-700 font-semibold flex items-start gap-2">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            <span>
+                Al pasar a <strong>En Proceso</strong> se descontará la materia prima necesaria.
+                Si no hay suficiente stock, el sistema lo bloqueará con un mensaje de error.
+            </span>
+        </div>
+
+        <form id="form-estado" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div id="opciones-estado" class="grid grid-cols-2 gap-3 mb-6"></div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-estado').classList.add('hidden')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                               text-sm rounded-xl px-5 py-2.5 transition-all duration-200">
+                    Cerrar
+                </button>
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                               text-sm rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md">
+                    Actualizar Estado
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const ESTADOS = {
+        'PENDIENTE': { label: 'Pendiente', color: 'bg-amber-50 border-amber-300 text-amber-700' },
+        'EN_PROCESO': { label: 'En Proceso', color: 'bg-blue-50 border-blue-300 text-blue-700' },
+        'COMPLETADA': { label: 'Completada', color: 'bg-green-50 border-green-300 text-green-700' },
+        'CANCELADA': { label: 'Cancelada', color: 'bg-red-50 border-red-300 text-red-700' },
+    };
+
+    function abrirModalEstado(idOrden, folio, estadoActual) {
+        document.getElementById('modal-folio').textContent = folio;
+        document.getElementById('form-estado').action = '/ordenes/cambiar-estado/' + idOrden;
+
+        const avisoMp = document.getElementById('aviso-mp');
+        if (estadoActual === 'PENDIENTE') {
+            avisoMp.classList.remove('hidden');
+        } else {
+            avisoMp.classList.add('hidden');
+        }
+
+        const contenedor = document.getElementById('opciones-estado');
+        contenedor.innerHTML = '';
+
+        const secuencia = { PENDIENTE: 0, EN_PROCESO: 1, COMPLETADA: 2, CANCELADA: 3 };
+
+        Object.entries(ESTADOS).forEach(([valor, info]) => {
+            const esActual = (valor === estadoActual);
+            if (!esActual && valor !== 'CANCELADA' && secuencia[valor] <= secuencia[estadoActual]) return;
+            if (esActual) return;
+
+            const div = document.createElement('label');
+            div.className = `flex items-center gap-2 border-2 rounded-xl px-3 py-3 cursor-pointer
+                         transition-all duration-200
+                         ${info.color}`;
+            div.innerHTML = `
+            <input type="radio" name="nuevo_estado" value="${valor}"
+                   class="w-4 h-4 text-orange-500 focus:ring-orange-500">
+            <span class="text-sm font-bold">${info.label}</span>
+        `;
+            contenedor.appendChild(div);
+        });
+
+        document.getElementById('modal-estado').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

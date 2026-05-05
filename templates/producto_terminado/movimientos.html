@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+{% from "macros.html" import fecha %}
+{% block title %}Movimientos de Inventario{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Producto Terminado</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Movimientos</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+
+        <form method="GET" action="{{ url_for('producto_terminado.movimientos') }}"
+            class="flex items-center gap-2 flex-wrap w-full sm:max-w-3xl">
+
+            <div class="relative flex-1 min-w-[160px]">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+                    </svg>
+                </div>
+                <input type="text" name="q" value="{{ q }}" placeholder="Buscar por producto o motivo..." class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                              focus:ring-2 focus:ring-orange-500 focus:border-orange-500 block w-full pl-10 p-3 outline-none
+                              transition-all duration-200 placeholder:text-orange-300">
+            </div>
+
+            <select name="tipo" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                           focus:ring-orange-500 focus:border-orange-500 p-3 outline-none
+                           transition-all duration-200 cursor-pointer hover:border-orange-300">
+                <option value="">Todos los tipos</option>
+                <option value="ENTRADA" {% if tipo=='ENTRADA' %}selected{% endif %}>Entrada</option>
+                <option value="SALIDA" {% if tipo=='SALIDA' %}selected{% endif %}>Salida</option>
+            </select>
+
+            <select name="producto" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                           focus:ring-orange-500 focus:border-orange-500 p-3 outline-none
+                           transition-all duration-200 cursor-pointer hover:border-orange-300">
+                <option value="">Todos los productos</option>
+                {% for p in productos %}
+                <option value="{{ p.id_producto }}" {% if id_producto==p.id_producto %}selected{% endif %}>
+                    {{ p.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit"
+                class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold
+                           rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap">
+                Buscar
+            </button>
+            {% if q or tipo or id_producto %}
+            <a href="{{ url_for('producto_terminado.movimientos') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold
+                      rounded-xl px-4 py-3 transition-all duration-200 whitespace-nowrap">
+                Limpiar
+            </a>
+            {% endif %}
+        </form>
+
+        <a href="{{ url_for('producto_terminado.listado') }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold
+                  rounded-xl px-5 py-3 transition-all duration-200 hover:shadow-md whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Volver
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Fecha</th>
+                    <th class="px-4 py-3">Producto</th>
+                    <th class="px-4 py-3">Tipo</th>
+                    <th class="px-4 py-3">Cantidad</th>
+                    <th class="px-4 py-3">Motivo</th>
+                    <th class="px-4 py-3">Usuario</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for m in movimientos %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+
+                    <td class="px-4 py-3 text-orange-500 font-semibold text-xs whitespace-nowrap">
+                        {{ fecha(m.fecha) }}
+                    </td>
+
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ m.producto }}</td>
+                    <td class="px-4 py-3">
+                        {% if m.tipo == 'ENTRADA' %}
+                        <span
+                            class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">Entrada</span>
+                        {% else %}
+                        <span
+                            class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">Salida</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-black 
+                           {% if m.tipo == 'ENTRADA' %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ m.cantidad }}
+                    </td>
+                    <td class="px-4 py-3 text-gray-600">{{ m.motivo or '—' }}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs">{{ m.usuario or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">Sin movimientos registrados.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

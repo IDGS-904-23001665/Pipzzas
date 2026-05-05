@@ -1,0 +1,195 @@
+{% extends "layout.html" %} {% block title %}Salidas de Efectivo{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Finanzas / Corte de Caja</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Salidas</span>
+</div>
+{% endblock %} {% block content %}
+<div class="flex gap-3 flex-wrap mb-6">
+    <a href="{{ url_for('finanzas.corte_caja') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 bg-white border-2 border-orange-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+        Corte de Caja
+    </a>
+    <a href="{{ url_for('finanzas.salidas') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 {% if request.endpoint == 'finanzas.salidas' %}bg-orange-500 text-white shadow-md{% else %}bg-white border-2 border-orange-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600{% endif %}">
+        Salidas de Efectivo
+    </a>
+    {% if current_user.rol.nombre == 'ADMINISTRADOR' %}
+    <a href="{{ url_for('finanzas.utilidad_diaria') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 bg-white border-2 border-orange-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+        Utilidad Diaria
+    </a>
+    {% endif %}
+</div>
+
+<div class="flex items-center justify-between mb-5">
+    <div>
+        <p class="text-xs text-gray-500 mt-0.5">
+            Total salidas de hoy:
+            <span class="font-bold text-red-600">${{ "%.2f"|format(total_hoy | float) }}</span>
+        </p>
+    </div>
+    <button id="btn-nueva-salida"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-orange-500 text-white hover:bg-orange-600 transition-all duration-200 shadow-md hover:shadow-lg">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" />
+        </svg>
+        Registrar salida
+    </button>
+</div>
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 overflow-hidden">
+    <div class="px-6 py-4 border-b-2 border-orange-200 bg-gradient-to-r from-white to-orange-50/30">
+        <div class="flex items-center gap-2">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h2 class="text-sm font-black text-gray-800 uppercase tracking-wider">
+                Registro de Salidas de Efectivo
+            </h2>
+        </div>
+    </div>
+    {% if registros %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-orange-100 text-sm">
+            <thead class="bg-orange-50">
+                <tr class="text-orange-700 text-xs font-extrabold uppercase">
+                    <th class="px-6 py-3 text-left">Fecha</th>
+                    <th class="px-6 py-3 text-left">Concepto</th>
+                    <th class="px-6 py-3 text-left">Proveedor relacionado</th>
+                    <th class="px-6 py-3 text-right">Monto</th>
+                    <th class="px-6 py-3 text-left">Registrado por</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-50">
+                {% for r in registros %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-6 py-3 text-orange-600 font-semibold">
+                        {{ r.fecha.strftime('%Y-%m-%d %H:%M') if r.fecha else '—' }}
+                    </td>
+                    <td class="px-6 py-3 text-gray-800 font-bold">{{ r.concepto }}</td>
+                    <td class="px-6 py-3 text-gray-600">{{ r.proveedor }}</td>
+                    <td class="px-6 py-3 text-right font-bold text-red-600">
+                        ${{ "%.2f"|format(r.monto | float) }}
+                    </td>
+                    <td class="px-6 py-3 text-gray-600">{{ r.registrado_por or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-12 text-center">
+        <div class="flex flex-col items-center gap-2">
+            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-orange-500 font-semibold text-sm">
+                No hay salidas de efectivo registradas.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div id="modal-salida" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-2 mb-5 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">
+                Registrar Salida de Efectivo
+            </h3>
+        </div>
+
+        <form method="POST" action="{{ url_for('finanzas.nueva_salida') }}" class="space-y-5" novalidate>
+            {{ form.csrf_token }}
+
+            <div>
+                <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                    {{ form.concepto.label.text }} <span class="text-red-500">*</span>
+                </label>
+                {{ form.concepto( class="w-full bg-orange-50 border-2 border-orange-200
+                rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2
+                focus:ring-orange-500 focus:border-orange-500 transition-all
+                duration-200", placeholder="Ej. Compra de ingredientes" ) }} {% for
+                error in form.concepto.errors %}
+                <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                    {{ error }}
+                </p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                    {{ form.proveedor_id.label.text }}
+                </label>
+                {{ form.proveedor_id( class="w-full bg-orange-50 border-2
+                border-orange-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none
+                focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                transition-all duration-200 cursor-pointer hover:border-orange-300" ) }}
+                {% for error in form.proveedor_id.errors %}
+                <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                    {{ error }}
+                </p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                    {{ form.monto.label.text }} <span class="text-red-500">*</span>
+                </label>
+                {{ form.monto( class="w-full bg-orange-50 border-2 border-orange-200
+                rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2
+                focus:ring-orange-500 focus:border-orange-500 transition-all
+                duration-200", placeholder="0.00", step="0.01", min="0.01", max="5000", id="monto_salida" ) }} {% for
+                error in form.monto.errors %}
+                <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                    {{ error }}
+                </p>
+                {% endfor %}
+            </div>
+
+            <div class="flex gap-3 justify-end pt-3">
+                <button type="button" id="btn-cancelar-salida"
+                    class="px-5 py-2.5 rounded-xl text-sm font-semibold border-2 border-orange-200 text-gray-700 hover:bg-orange-50 transition-all duration-200">
+                    Cancelar
+                </button>
+                <button type="submit"
+                    class="px-5 py-2.5 rounded-xl text-sm font-bold bg-orange-500 text-white hover:bg-orange-600 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Registrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+    const btnNueva = document.getElementById('btn-nueva-salida');
+    const modalSalida = document.getElementById('modal-salida');
+    const btnCancelar = document.getElementById('btn-cancelar-salida');
+    const montoInput = document.getElementById('monto_salida');
+
+    btnNueva && btnNueva.addEventListener('click', () => modalSalida.classList.remove('hidden'));
+    btnCancelar && btnCancelar.addEventListener('click', () => modalSalida.classList.add('hidden'));
+
+    modalSalida && modalSalida.addEventListener('click', (e) => {
+        if (e.target === modalSalida) modalSalida.classList.add('hidden');
+    });
+
+    if (montoInput) {
+        montoInput.addEventListener('input', function () {
+            let valor = parseFloat(this.value) || 0;
+
+            if (valor > 5000) this.value = 5000;
+            if (valor < 0.01 && this.value !== '') this.value = 0.01;
+        });
+    }
+
+    {% if open_modal %}
+    modalSalida && modalSalida.classList.remove('hidden');
+    {% endif %}
+</script>
+{% endblock %}

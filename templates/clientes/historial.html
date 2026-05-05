@@ -1,0 +1,135 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Historial — {{ cliente.nombre }}{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Clientes</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Historial</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="bg-gradient-to-r from-white to-orange-50 rounded-2xl shadow-lg border-l-4 border-orange-500 p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                <h3 class="text-xl font-black text-gray-800">
+                    Historial de pedidos — {{ cliente.nombre }}
+                </h3>
+            </div>
+            <p class="text-sm text-orange-600 mt-1 flex items-center gap-2">
+                <span class="inline-block w-1.5 h-1.5 bg-orange-400 rounded-full"></span>
+                {{ cliente.correo }}
+                {% if cliente.telefono %}
+                <span class="text-gray-400">|</span>
+                <span>{{ cliente.telefono }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <a href="{{ url_for('clientes.listado') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Volver a Clientes
+        </a>
+    </div>
+</div>
+
+{% if not pedidos %}
+<div class="bg-white rounded-2xl shadow-md border border-orange-100 p-12 text-center">
+    <div class="inline-block p-4 bg-orange-50 rounded-full mb-3">
+        <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+    </div>
+    <p class="text-orange-500 font-semibold text-sm">Este cliente no tiene pedidos registrados.</p>
+</div>
+
+{% else %}
+
+{% for p in pedidos %}
+<div
+    class="bg-white rounded-2xl shadow-md border border-orange-100 p-6 mb-5 transition-all duration-200 hover:shadow-lg">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b-2 border-orange-100">
+        <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-orange-500 uppercase tracking-wide">Pedido</span>
+                <span class="text-base font-black text-gray-800 bg-orange-50 px-3 py-1 rounded-lg">
+                    {{ p.folio or '—' }}
+                </span>
+            </div>
+            {{ macros.badge_estado(p.estado) }}
+        </div>
+
+        <div class="text-right">
+            <p class="text-xs text-orange-500 font-semibold flex items-center justify-end gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                {{ macros.fecha(p.fecha) }}
+            </p>
+            <p class="text-lg font-black text-orange-600 mt-1">
+                ${{ '%.2f' | format(p.total | float) }}
+            </p>
+        </div>
+    </div>
+
+    {% if detalles.get(p.id_pedido) %}
+    <div class="rounded-xl border border-orange-200 overflow-hidden shadow-sm">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="bg-orange-50 border-b-2 border-orange-200 text-orange-700 uppercase text-xs font-extrabold">
+                <tr>
+                    <th class="px-4 py-3">Producto</th>
+                    <th class="px-4 py-3 text-center">Cantidad</th>
+                    <th class="px-4 py-3 text-right">Precio unitario</th>
+                    <th class="px-4 py-3 text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for d in detalles[p.id_pedido] %}
+                <tr class="hover:bg-orange-50/30 transition-colors">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ d.producto }}</td>
+                    <td class="px-4 py-3 text-center font-semibold">{{ d.cantidad }}</td>
+                    <td class="px-4 py-3 text-right">${{ '%.2f' | format(d.precio_unitario | float) }}</td>
+                    <td class="px-4 py-3 text-right font-bold text-orange-600">${{ '%.2f' | format(d.subtotal_linea |
+                        float) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="bg-orange-50/50 border-t-2 border-orange-200">
+                <tr class="text-sm">
+                    <td colspan="3" class="px-4 py-2 text-right font-semibold text-gray-600">Subtotal</td>
+                    <td class="px-4 py-2 text-right font-bold text-gray-800">${{ '%.2f' | format(p.subtotal | float) }}
+                    </td>
+                </tr>
+                <tr class="text-sm">
+                    <td colspan="3" class="px-4 py-2 text-right font-semibold text-gray-600">IVA (16%)</td>
+                    <td class="px-4 py-2 text-right font-bold text-gray-800">${{ '%.2f' | format(p.iva | float) }}</td>
+                </tr>
+                <tr class="text-base border-t border-orange-200">
+                    <td colspan="3" class="px-4 py-3 text-right font-black text-gray-800">Total</td>
+                    <td class="px-4 py-3 text-right font-black text-orange-600 text-lg">
+                        ${{ '%.2f' | format(p.total | float) }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% else %}
+    <div class="bg-orange-50/50 rounded-xl p-4 text-center border border-orange-200">
+        <p class="text-xs text-orange-500 font-semibold">Sin productos registrados en este pedido.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endfor %}
+
+{% endif %}
+
+{% endblock %}

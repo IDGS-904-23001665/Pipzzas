@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}Roles{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Usuarios</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Roles</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                <h3 class="text-lg font-black text-gray-800">Roles del sistema</h3>
+            </div>
+            <p class="text-xs text-orange-500 font-semibold ml-4">
+                Los nombres de rol son fijos. Solo se puede editar la descripción.
+            </p>
+        </div>
+
+        <a href="{{ url_for('seguridad.listado_usuarios') }}"
+            class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700
+                  text-sm font-bold rounded-xl px-5 py-2.5 transition-all duration-200 hover:shadow-md whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Volver a Usuarios
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Nombre</th>
+                    <th class="px-4 py-3">Descripción</th>
+                    <th class="px-4 py-3">Usuarios asignados</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for rol in roles %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3">
+                        <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            {{ rol.nombre }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-gray-600">
+                        {{ rol.descripcion or '—' }}
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="font-bold text-orange-600">{{ rol.usuarios | selectattr('activo') | list | length
+                            }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="{{ url_for('seguridad.editar_rol', id=rol.id) }}"
+                            class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                            Editar descripción
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

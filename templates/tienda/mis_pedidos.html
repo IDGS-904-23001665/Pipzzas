@@ -1,0 +1,96 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Historial de Pedidos{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen py-12">
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100"></div>
+        <div class="absolute inset-0 opacity-5">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"
+                preserveAspectRatio="none">
+                <defs>
+                    <pattern id="pizza-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <circle cx="15" cy="15" r="4" fill="#f97316" opacity="0.3" />
+                        <circle cx="45" cy="30" r="3" fill="#ea580c" opacity="0.2" />
+                        <circle cx="25" cy="50" r="3.5" fill="#c2410c" opacity="0.15" />
+                        <circle cx="50" cy="10" r="2.5" fill="#f97316" opacity="0.25" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pizza-pattern)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="max-w-lg mx-auto px-4">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{{ url_for('tienda.inicio') }}"
+                class="text-orange-400 hover:text-orange-600 transition-all duration-200 p-2 rounded-full hover:bg-orange-50">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                <h2 class="text-2xl font-black text-gray-800">Historial de Pedidos</h2>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-6">
+            {% if pedidos %}
+            <div class="space-y-3">
+                {% for p in pedidos %}
+                <div
+                    class="group flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-white rounded-2xl border border-orange-100 hover:shadow-md transition-all duration-300 hover:scale-[1.02]">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center">
+                            <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-black text-gray-800 text-sm">Pedido <span class="text-orange-600">#{{ p.folio
+                                    }}</span></p>
+                            <p class="text-xs text-gray-400 font-semibold mt-0.5">
+                                {% if p.fecha_pedido is string %}
+                                {{ p.fecha_pedido[:10] }}
+                                {% else %}
+                                {{ p.fecha_pedido.strftime('%d %b %Y') }}
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-black text-orange-600 text-base">${{ '%.2f'|format(p.total|float) }}</p>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full shadow-sm inline-block mt-1
+                            {% if p.estatus == 'ENTREGADO' %}bg-green-100 text-green-700
+                            {% elif p.estatus == 'CANCELADO' %}bg-red-100 text-red-700
+                            {% else %}bg-amber-100 text-amber-700{% endif %}">
+                            {{ p.estatus }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <div
+                    class="w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <svg class="w-10 h-10 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+                <p class="text-gray-500 font-semibold text-sm mb-3">Aún no tienes pedidos finalizados</p>
+                <p class="text-gray-400 text-xs mb-5">¡Ordena tu primera pizza y disfruta del mejor sabor!</p>
+                <a href="{{ url_for('tienda.menu') }}"
+                    class="inline-block bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-sm px-6 py-3 rounded-full transition-all duration-300 transform hover:scale-105 shadow-md">
+                    Ir a ordenar
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

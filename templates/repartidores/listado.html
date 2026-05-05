@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+{% from "macros.html" import badge_estado, modal_confirmar, acciones_tabla %}
+
+{% block title %}Repartidores{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Repartidores</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Directorio</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-2">
+            <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Repartidores</h3>
+        </div>
+        <a href="{{ url_for('repartidores.nuevo') }}"
+            class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Repartidor
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Nombre</th>
+                    <th class="px-4 py-3">Teléfono</th>
+                    <th class="px-4 py-3">Vehículo</th>
+                    <th class="px-4 py-3">Disponible</th>
+                    <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Entregas</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for r in repartidores %}
+                <tr
+                    class="hover:bg-orange-50/50 transition-all duration-150 {% if not r.activo %}opacity-60{% endif %}">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ r.nombre }}</td>
+                    <td class="px-4 py-3 text-orange-600">{{ r.telefono or '—' }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ r.vehiculo }}</td>
+                    <td class="px-4 py-3">
+                        {% if r.disponible %}
+                        {{ badge_estado('DISPONIBLE') }}
+                        {% else %}
+                        {{ badge_estado('OCUPADO') }}
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if r.activo %}
+                        {{ badge_estado('ACTIVO') }}
+                        {% else %}
+                        {{ badge_estado('INACTIVO') }}
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-black text-orange-600">
+                        {{ r.total_entregas }}
+                    </td>
+                    <td class="px-4 py-3">
+                        {{ acciones_tabla(
+                        url_editar=url_for('repartidores.editar', id=r.id_repartidor),
+                        url_desactivar=url_for('repartidores.desactivar', id=r.id_repartidor),
+                        url_activar=url_for('repartidores.activar', id=r.id_repartidor),
+                        activo=r.activo,
+                        nombre=r.nombre,
+                        id_modal='modal-confirmar'
+                        ) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">No hay repartidores registrados.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{{ modal_confirmar(
+id_modal='modal-confirmar',
+titulo='Desactivar repartidor',
+mensaje='Vas a desactivar a',
+id_form='form-modal',
+texto_boton='Sí, desactivar'
+) }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModal(id, nombre) {
+        document.getElementById('modal-confirmar-nombre').textContent = nombre;
+        document.getElementById('form-modal').action = '/repartidores/desactivar/' + id;
+        document.getElementById('modal-confirmar').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

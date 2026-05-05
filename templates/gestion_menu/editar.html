@@ -1,0 +1,131 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Editar Producto{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Gestión de Menú</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Editar</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-8">
+    <div class="flex items-center gap-3 mb-6 pb-3 border-b-2 border-orange-200">
+        <div class="w-1 h-8 bg-orange-500 rounded-full"></div>
+        <h3 class="text-xl font-black text-gray-800">Editar Producto del Menú Online</h3>
+    </div>
+
+    <form method="POST" action="{{ url_for('gestion_menu.editar_producto', id_item=producto.id_item) }}"
+        class="space-y-6" enctype="multipart/form-data" novalidate>
+        {{ form.csrf_token }}
+
+        {{ macros.input_field(form.nombre) }}
+
+        {{ macros.input_field(form.descripcion) }}
+
+        <div class="group">
+            <label class="block mb-2 text-xs font-bold text-gray-600 uppercase tracking-wide">
+                {{ form.categoria.label.text }} <span class="text-orange-500">*</span>
+            </label>
+            {{ form.categoria(
+            class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+            focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+            transition-all duration-200 cursor-pointer hover:border-orange-300"
+            ) }}
+            {% for error in form.categoria.errors %}
+            <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                {{ error }}
+            </p>
+            {% endfor %}
+        </div>
+
+        {{ macros.input_field(form.precio_online) }}
+
+        <div class="group">
+            <label class="block mb-2 text-sm font-bold text-gray-700">
+                {{ form.imagen.label.text }}
+                <span class="text-gray-400 font-normal">(opcional)</span>
+            </label>
+
+            {% if producto.imagen_url %}
+            <div id="preview-container" class="mb-4">
+                <img id="preview-img" src="{{ url_for('static', filename=producto.imagen_url) }}"
+                    class="w-28 h-28 object-cover rounded-xl border-2 border-orange-200 shadow-md">
+            </div>
+            {% else %}
+            <div id="preview-container" class="hidden mb-4">
+                <img id="preview-img" src=""
+                    class="w-28 h-28 object-cover rounded-xl border-2 border-orange-200 shadow-md">
+            </div>
+            {% endif %}
+
+            <label for="imagen" class="flex flex-col items-center justify-center w-full h-32 border-2
+                          border-dashed border-orange-300 rounded-xl cursor-pointer
+                          bg-orange-50 hover:bg-orange-100 transition-all duration-200">
+                <svg class="w-8 h-8 text-orange-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828
+                             0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0
+                             00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span id="label-texto" class="text-xs text-orange-500 font-bold">
+                    {% if producto.imagen_url %}Haz clic para reemplazar imagen{% else %}Haz clic para seleccionar
+                    imagen{% endif %}
+                </span>
+                <span class="text-xs text-gray-400 mt-0.5">PNG, JPG o WEBP — máx. 2 MB</span>
+                {{ form.imagen(id="imagen", class="hidden", onchange="previewImagen(this)") }}
+            </label>
+
+            {% for error in form.imagen.errors %}
+            <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+                <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                {{ error }}
+            </p>
+            {% endfor %}
+        </div>
+
+        <div class="flex items-center gap-3 p-4 bg-orange-50/50 rounded-xl border border-orange-200">
+            {{ form.visible_online(class="w-5 h-5 text-orange-500 border-orange-300 rounded focus:ring-orange-500") }}
+            <label for="visible_online" class="text-sm font-bold text-gray-700">
+                {{ form.visible_online.label.text }}
+            </label>
+        </div>
+
+        <div class="flex gap-3 pt-4 border-t-2 border-orange-100 mt-4">
+            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                           text-sm rounded-xl px-6 py-3 transition-all duration-200
+                           shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                Guardar cambios
+            </button>
+            <a href="{{ url_for('gestion_menu.listado') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold
+                      text-sm rounded-xl px-6 py-3 transition-all duration-200 hover:shadow-md">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    function previewImagen(input) {
+        const container = document.getElementById('preview-container');
+        const img = document.getElementById('preview-img');
+        const label = document.getElementById('label-texto');
+
+        if (input.files && input.files[0]) {
+            const archivo = input.files[0];
+            if (archivo.size > 2 * 1024 * 1024) {
+                alert('La imagen supera el tamaño máximo permitido de 2 MB.');
+                input.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => {
+                img.src = e.target.result;
+                container.classList.remove('hidden');
+                label.textContent = archivo.name;
+            };
+            reader.readAsDataURL(archivo);
+        }
+    }
+</script>
+{% endblock %}

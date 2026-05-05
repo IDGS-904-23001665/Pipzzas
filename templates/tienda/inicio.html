@@ -1,0 +1,50 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<section class="relative min-h-[90vh] flex items-center justify-center text-center px-6 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-orange-600 via-orange-500 to-orange-700">
+        <div class="absolute inset-0 bg-black/20"></div>
+    </div>
+
+    <div class="relative z-10 max-w-3xl">
+        <div class="inline-block bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 mb-6">
+            <span class="text-white font-bold text-sm">¡Nueva receta especial!</span>
+        </div>
+
+        <h1 class="text-5xl sm:text-7xl font-black text-white mb-6 leading-tight drop-shadow-2xl">
+            ¡Las Mejores Pizzas<br>a tu Puerta!
+        </h1>
+
+        <p class="text-orange-100 text-xl mb-10 font-medium">
+            Ingredientes frescos, masa artesanal y el sabor que te hará volver por más
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('tienda.menu') }}"
+                class="bg-white hover:bg-gray-100 text-orange-500 font-black text-lg px-10 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-2xl flex items-center justify-center gap-2">
+                Ordenar Ahora
+                <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mt-16 pt-8 border-t border-white/20">
+            <div>
+                <div class="text-3xl font-black text-white">15+</div>
+                <div class="text-orange-100 text-sm">Años de experiencia</div>
+            </div>
+            <div>
+                <div class="text-3xl font-black text-white">50k+</div>
+                <div class="text-orange-100 text-sm">Clientes felices</div>
+            </div>
+            <div>
+                <div class="text-3xl font-black text-white">30min</div>
+                <div class="text-orange-100 text-sm">Tiempo promedio</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

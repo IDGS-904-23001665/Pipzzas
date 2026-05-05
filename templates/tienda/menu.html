@@ -1,0 +1,205 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Menú{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen">
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100"></div>
+        <div class="absolute inset-0 opacity-10">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"
+                preserveAspectRatio="none">
+                <defs>
+                    <pattern id="pizza-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <circle cx="10" cy="10" r="3" fill="#f97316" opacity="0.3" />
+                        <circle cx="30" cy="25" r="2" fill="#ea580c" opacity="0.2" />
+                        <circle cx="15" cy="35" r="2.5" fill="#c2410c" opacity="0.15" />
+                        <circle cx="35" cy="5" r="1.5" fill="#f97316" opacity="0.25" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pizza-pattern)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-8 relative z-10">
+        <div class="text-center mb-8">
+            <div
+                class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 mb-4 shadow-sm">
+                <span class="text-2xl"></span>
+                <span class="text-orange-600 font-bold text-sm uppercase tracking-wider">Menú del día</span>
+            </div>
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <div class="w-12 h-0.5 bg-orange-300 rounded-full"></div>
+                <h2 class="text-3xl md:text-4xl font-black text-gray-800">Nuestro Menú</h2>
+                <div class="w-12 h-0.5 bg-orange-300 rounded-full"></div>
+            </div>
+            <p class="text-gray-500 text-sm">Selecciona tus pizzas favoritas y personaliza tu pedido</p>
+        </div>
+
+        <div class="relative overflow-hidden bg-gradient-to-r from-green-500 to-green-600 rounded-2xl shadow-lg mb-6">
+            <div class="absolute inset-0 bg-white/10"></div>
+            <div class="relative flex items-center gap-3 px-5 py-3.5 text-white font-bold">
+                <div class="bg-white/20 rounded-full p-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1v-1h3.05a2.5 2.5 0 014.9 0H19a1 1 0 001-1v-5a1 1 0 00-.293-.707l-4-4A1 1 0 0015 3H4a1 1 0 00-1 1z" />
+                    </svg>
+                </div>
+                <span class="flex-1">¡Envío gratis en pedidos mayores a $300!</span>
+                <div class="text-xs bg-white/20 rounded-full px-3 py-1 font-mono">OFERTA</div>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('tienda.menu') }}" class="mb-6">
+            <input type="hidden" name="categoria" value="{{ categoria_actual }}">
+            <div class="relative group">
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-orange-400 group-focus-within:text-orange-500 transition-colors"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+                </svg>
+                <input type="text" name="q" value="{{ q }}" placeholder="Buscar productos por nombre..." class="w-full bg-white/80 backdrop-blur-sm border-2 border-orange-200 rounded-2xl pl-12 pr-4 py-3.5
+                              text-sm outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                              transition-all duration-200 placeholder:text-gray-400 shadow-sm hover:shadow-md">
+            </div>
+        </form>
+
+        <div class="flex gap-2 flex-wrap mb-8 justify-center">
+            <a href="{{ url_for('tienda.menu') }}"
+                class="px-5 py-2 rounded-full text-sm font-bold border-2 transition-all duration-200
+                      {% if not categoria_actual %}bg-orange-500 text-white border-orange-500 shadow-lg
+                      {% else %}bg-white/80 backdrop-blur-sm text-gray-700 border-orange-200 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-400{% endif %}">
+                Todas
+            </a>
+            {% for cat in categorias %}
+            <a href="{{ url_for('tienda.menu', categoria=cat) }}"
+                class="px-5 py-2 rounded-full text-sm font-bold border-2 transition-all duration-200
+                      {% if categoria_actual == cat %}bg-orange-500 text-white border-orange-500 shadow-lg
+                      {% else %}bg-white/80 backdrop-blur-sm text-gray-700 border-orange-200 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-400{% endif %}">
+                {{ cat }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            {% for p in productos %}
+
+            {% set stock = p.stock_actual | int %}
+            {% set sin_stock = stock <= 0 %} <div class="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col
+                        {% if sin_stock %}opacity-60{% endif %}">
+
+                <div class="absolute top-3 left-3 z-20">
+                    <div
+                        class="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-[10px] font-black px-2 py-1 rounded-full shadow-md">
+                        Más vendido
+                    </div>
+                </div>
+
+                <div class="relative h-56 overflow-hidden bg-gradient-to-br from-orange-100 to-orange-200">
+                    {% if sin_stock %}
+                    <div class="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
+                        <span
+                            class="bg-white/20 backdrop-blur-sm text-white text-xs font-black px-4 py-2 rounded-full border border-white/30">
+                            Sin stock
+                        </span>
+                    </div>
+                    {% endif %}
+                    {% if p.imagen_url %}
+                    <img src="{{ url_for('static', filename=p.imagen_url) }}" alt="{{ p.nombre }}"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center">
+                        <svg class="w-20 h-20 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    {% endif %}
+
+                    <div
+                        class="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 shadow-md z-10">
+                        <span class="text-orange-600 font-black text-lg">${{ p.precio_online | int }}</span>
+                    </div>
+                </div>
+
+                <div class="p-5 flex flex-col flex-1 bg-white">
+                    <h3 class="font-black text-gray-800 text-lg mb-1 group-hover:text-orange-600 transition-colors">{{
+                        p.nombre }}</h3>
+                    <p class="text-gray-400 text-xs font-medium mb-3 line-clamp-2">{{ p.descripcion or 'Deliciosa pizza
+                        artesanal con ingredientes de la mejor calidad' }}</p>
+
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-xs font-semibold">
+                            {% if not sin_stock %}
+                            <span class="text-gray-500">Disponibles:</span>
+                            <span class="text-green-600 font-black ml-1">{{ stock }} uds.</span>
+                            {% else %}
+                            <span class="text-red-400 font-black">No disponible</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if not sin_stock %}
+                    <button onclick="agregarAlCarritoConLimite(
+                            {{ p.id_item }},
+                            '{{ p.nombre | e }}',
+                            {{ p.precio_online }},
+                            '{{ url_for('static', filename=p.imagen_url) if p.imagen_url else '' }}',
+                            {{ stock }}
+                        )"
+                        class="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-black py-3 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-[1.02] flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Agregar al Carrito
+                    </button>
+                    {% else %}
+                    <button disabled
+                        class="w-full bg-gray-200 text-gray-400 text-sm font-black py-3 rounded-xl cursor-not-allowed">
+                        Sin stock
+                    </button>
+                    {% endif %}
+                </div>
+        </div>
+        {% else %}
+        <div class="col-span-3 text-center py-20">
+            <div
+                class="inline-flex flex-col items-center gap-3 bg-white/80 backdrop-blur-sm rounded-2xl px-8 py-12 shadow-lg">
+                <svg class="w-16 h-16 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <p class="text-orange-500 font-bold text-lg">No hay productos disponibles</p>
+                <p class="text-gray-400 text-sm">Pronto tendremos más opciones para ti</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function agregarAlCarritoConLimite(id, nombre, precio, imagen, stockMax) {
+        const carrito = getCarrito();
+        const idx = carrito.findIndex(i => i.id === id);
+        const cantidadActual = idx >= 0 ? carrito[idx].cantidad : 0;
+
+        if (cantidadActual >= stockMax) {
+            mostrarToast(`Solo hay ${stockMax} unidades disponibles de ${nombre}`);
+            return;
+        }
+
+        if (idx >= 0) {
+            carrito[idx].cantidad += 1;
+            carrito[idx].stockMax = stockMax;
+        } else {
+            carrito.push({ id, nombre, precio, imagen, cantidad: 1, stockMax });
+        }
+
+        setCarrito(carrito);
+        mostrarToast(nombre + ' agregado al carrito');
+    }
+</script>
+{% endblock %}

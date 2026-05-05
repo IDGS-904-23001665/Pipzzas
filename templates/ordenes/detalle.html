@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block title %}Detalle Orden {{ orden.folio }}{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Órdenes de Producción</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Detalle</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-8">
+
+    <div class="flex items-start justify-between mb-6 pb-4 border-b-2 border-orange-200">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                <h3 class="text-xl font-black text-gray-800">{{ orden.folio }}</h3>
+            </div>
+            <p class="text-xs text-orange-500 font-semibold mt-1 ml-4">
+                {{ orden.fecha_creacion.strftime('%Y-%m-%d %H:%M') if orden.fecha_creacion else '' }}
+            </p>
+        </div>
+        <div>
+            {% if orden.estado == 'PENDIENTE' %}
+            <span
+                class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">Pendiente</span>
+            {% elif orden.estado == 'EN_PROCESO' %}
+            <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">En
+                Proceso</span>
+            {% elif orden.estado == 'COMPLETADA' %}
+            <span
+                class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">Completada</span>
+            {% elif orden.estado == 'CANCELADA' %}
+            <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">Cancelada</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-white to-orange-50 rounded-xl border-l-4 border-orange-500 p-4">
+            <p class="text-xs font-bold text-orange-600 uppercase tracking-wider mb-1">Producto</p>
+            <p class="font-black text-gray-800 text-lg">{{ orden.producto_nombre }}</p>
+        </div>
+        <div class="bg-gradient-to-br from-white to-orange-50 rounded-xl border-l-4 border-orange-500 p-4">
+            <p class="text-xs font-bold text-orange-600 uppercase tracking-wider mb-1">Cantidad</p>
+            <p class="font-black text-gray-800 text-lg">{{ orden.cantidad }} unidades</p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 mb-4">
+        <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+        <h4 class="text-sm font-black text-gray-800 uppercase tracking-wider">Materias primas requeridas</h4>
+    </div>
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner mb-6">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Ingrediente</th>
+                    <th class="px-4 py-3">Unidad</th>
+                    <th class="px-4 py-3">Cantidad base</th>
+                    <th class="px-4 py-3">Con merma</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for ing in ingredientes %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ ing.nombre_materia }}</td>
+                    <td class="px-4 py-3 text-orange-600 font-semibold text-xs">{{ ing.unidad_base }}</td>
+                    <td class="px-4 py-3 font-semibold text-gray-700">{{ '%.3f'|format(ing.cantidad_total|float) }}</td>
+                    <td class="px-4 py-3">
+                        <span class="font-bold text-gray-800">{{ '%.3f'|format(ing.cantidad_con_merma|float) }}</span>
+                        <span class="text-xs text-orange-500 font-semibold ml-1">(+{{ ing.porcentaje_merma }}%)</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('ordenes.listado') }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+               text-sm rounded-xl px-6 py-3 transition-all duration-200 hover:shadow-md">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver
+    </a>
+
+</div>
+{% endblock %}

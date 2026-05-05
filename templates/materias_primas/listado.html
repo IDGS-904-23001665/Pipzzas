@@ -1,0 +1,176 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Materias Primas{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Inventario</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Materias Primas</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div
+    class="flex flex-wrap gap-2 mb-6 bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-orange-100 p-2 w-fit">
+    <a href="{{ url_for('materias_primas.listado') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 bg-orange-500 text-white shadow-md">
+        Inventario
+    </a>
+    <a href="{{ url_for('compras.listado') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 text-gray-600 hover:bg-orange-50 hover:text-orange-600 border-l border-orange-100 ml-2">
+        Compras
+    </a>
+</div>
+
+{% if alertas > 0 %}
+<div
+    class="flex items-center gap-3 p-4 mb-5 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-amber-800 shadow-md animate-pulse">
+    <svg class="w-5 h-5 shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd"
+            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+            clip-rule="evenodd" />
+    </svg>
+    <span class="text-sm font-bold">
+        {{ alertas }} insumo{{ 's' if alertas > 1 else '' }} en nivel mínimo — requiere{{ 'n' if alertas > 1 else '' }}
+        reabastecimiento urgente.
+    </span>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        {{ macros.buscador(url_for('materias_primas.listado'), q, 'Buscar por nombre o unidad...') }}
+
+        {% if current_user.rol.nombre in ['ADMINISTRADOR', 'PRODUCCION'] %}
+        <a href="{{ url_for('materias_primas.nuevo') }}"
+            class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nueva Materia Prima
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Insumo</th>
+                    <th class="px-4 py-3">Unidad</th>
+                    <th class="px-4 py-3">Stock Actual</th>
+                    <th class="px-4 py-3 text-center">Mínimo</th>
+                    <th class="px-4 py-3 text-center">Merma</th>
+                    <th class="px-4 py-3">Costo</th>
+                    <th class="px-4 py-3 text-center">Estado</th>
+                    {% if current_user.rol.nombre in ['ADMINISTRADOR', 'PRODUCCION'] %}
+                    <th class="px-4 py-3 text-right">Acciones</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for m in materias %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150
+                           {% if not m.activo %}opacity-60 bg-gray-50{% endif %}
+                           {% if m.estado_stock == 'ALERTA' and m.activo %}bg-amber-50/40{% endif %}">
+                    <td class="px-4 py-3 font-bold text-gray-800">
+                        <div class="flex items-center gap-2">
+                            {{ m.nombre }}
+                            {% if m.estado_stock == 'ALERTA' and m.activo %}
+                            <span class="flex h-2 w-2 rounded-full bg-amber-500"></span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span
+                            class="text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100">
+                            {{ m.unidad_base }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 font-black text-base
+           {% if m.estado_stock == 'ALERTA' and m.activo %}text-amber-600{% else %}text-gray-800{% endif %}">
+                        {% if m.unidad_base|lower in ['pieza', 'pza', 'unidad'] %}
+                        {{ m.stock_actual|int }}
+                        {% else %}
+                        {{ '%.2f'|format(m.stock_actual|float) }}
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-center text-gray-500">{{ '%.2f'|format(m.stock_minimo|float) }}</td>
+                    <td class="px-4 py-3 text-center text-gray-400 font-medium">{{ m.porcentaje_merma }}%</td>
+                    <td class="px-4 py-3 font-bold text-gray-700">${{ '%.2f'|format(m.costo_unitario|float) }}</td>
+                    <td class="px-4 py-3 text-center">
+                        {% if not m.activo %}
+                        <span
+                            class="inline-flex items-center bg-red-100 text-red-700 text-xs font-black px-2.5 py-1 rounded-lg">
+                            INACTIVA
+                        </span>
+                        {% elif m.estado_stock == 'ALERTA' %}
+                        <span
+                            class="inline-flex items-center bg-amber-100 text-amber-700 text-xs font-black px-2.5 py-1 rounded-lg border border-amber-200">
+                            BAJO STOCK
+                        </span>
+                        {% else %}
+                        <span
+                            class="inline-flex items-center bg-green-100 text-green-700 text-xs font-black px-2.5 py-1 rounded-lg">
+                            DISPONIBLE
+                        </span>
+                        {% endif %}
+                    </td>
+                    {% if current_user.rol.nombre in ['ADMINISTRADOR', 'PRODUCCION'] %}
+                    <td class="px-4 py-3 text-right">
+                        {{ macros.acciones_tabla(
+                        url_for('materias_primas.editar', id=m.id_materia) if m.activo else none,
+                        url_for('materias_primas.desactivar', id=m.id_materia) if m.activo else none,
+                        url_for('materias_primas.activar', id=m.id_materia) if not m.activo else none,
+                        m.activo,
+                        m.nombre
+                        ) }}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="px-4 py-16 text-center">
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="p-4 bg-orange-50 rounded-full text-orange-300">
+                                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                </svg>
+                            </div>
+                            <p class="text-orange-500 font-bold">No se encontraron materias primas.</p>
+                            <p class="text-gray-400 text-xs">Prueba ajustando los filtros de búsqueda.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{{ macros.modal_confirmar(
+id_modal='modal-confirmar',
+titulo='Confirmar acción',
+mensaje='¿Estás seguro de que deseas realizar esta acción con ',
+id_form='form-modal',
+texto_boton='Confirmar'
+) }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModal(url, nombre) {
+        const modal = document.getElementById('modal-confirmar');
+        const spanNombre = document.getElementById('modal-confirmar-nombre');
+        const form = document.getElementById('form-modal');
+
+        if (spanNombre) spanNombre.textContent = nombre;
+        if (form) form.action = url;
+        if (modal) modal.classList.remove('hidden');
+    }
+</script>
+{% endblock %}

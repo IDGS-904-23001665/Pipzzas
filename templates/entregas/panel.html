@@ -1,0 +1,250 @@
+{% import 'macros.html' as macro %}
+{% extends "layout.html" %}
+{% block title %}Entregas{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Gestión de Entregas</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">En vivo</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% set retrasados = entregas | selectattr("minutos_espera", "gt", 45) | list %}
+{% if retrasados %}
+<div class="bg-red-50 border-l-4 border-red-500 text-red-700 text-sm font-semibold px-4 py-3 rounded-xl mb-5 shadow-md"
+    role="alert">
+    <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span>Hay {{ retrasados | length }} pedido(s) con más de 45 minutos sin ser entregados.</span>
+    </div>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Pedido</th>
+                    <th class="px-4 py-3">Cliente / Dirección</th>
+                    <th class="px-4 py-3">Repartidor</th>
+                    <th class="px-4 py-3">Espera</th>
+                    <th class="px-4 py-3">Progreso</th>
+                    <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for entrega in entregas %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+
+                    <td class="px-4 py-3 font-mono text-xs font-bold text-orange-600">
+                        #{{ "%04d" | format(entrega.id) }}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <p class="font-bold text-gray-800">{{ entrega.cliente_nombre }}</p>
+                        <p class="text-xs text-orange-500 mt-0.5 flex items-center gap-1">{{ entrega.direccion_envio }}
+                        </p>
+                    </td>
+
+                    <td class="px-4 py-3">
+                        {% if entrega.repartidor and entrega.repartidor != 'Pendiente de asignar' %}
+                        <span class="text-gray-800 font-bold">{{ entrega.repartidor }}</span>
+                        {% else %}
+                        <span class="text-xs text-red-500 italic font-semibold">Pendiente de asignar</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <span
+                            class="text-xs font-bold {% if entrega.minutos_espera > 45 %}text-red-600{% else %}text-orange-600{% endif %}">
+                            {{ entrega.minutos_espera }} min
+                        </span>
+                    </td>
+
+                    <td class="px-4 py-3 min-w-[140px]">
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 bg-orange-100 rounded-full h-2 overflow-hidden">
+                                {% if entrega.estatus == 'PREPARANDO' %}{% set progreso = 33 %}
+                                {% elif entrega.estatus == 'EN_CAMINO' %}{% set progreso = 66 %}
+                                {% else %}{% set progreso = 0 %}{% endif %}
+                                <div class="bg-green-500 h-2 rounded-full transition-all duration-300"
+                                    style="width: {{ progreso }}%"></div>
+                            </div>
+                            <span class="text-xs text-gray-500 whitespace-nowrap font-semibold">
+                                {% if entrega.estatus == 'PREPARANDO' %}Recogido
+                                {% elif entrega.estatus == 'EN_CAMINO' %}En tránsito
+                                {% else %}—{% endif %}
+                            </span>
+                        </div>
+                    </td>
+
+                    <td class="px-4 py-3">
+                        {{ macro.badge_estado(entrega.estatus) }}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            {% if entrega.estatus == 'PREPARANDO' %}
+                            <button onclick="abrirModalAsignar('{{ entrega.id_pedido_online }}')"
+                                class="text-xs font-bold text-orange-600 hover:text-orange-800 transition-colors">
+                                Asignar
+                            </button>
+                            {% elif entrega.estatus == 'EN_CAMINO' %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="button" onclick="abrirModalCompletar('{{ entrega.id_pedido_online }}')"
+                                class="text-xs font-bold text-green-600 hover:text-green-800 transition-colors">
+                                Completar
+                            </button>
+                            {% else %}
+                            <span class="text-xs text-gray-400 italic font-semibold">Finalizado</span>
+                            {% endif %}
+                        </div>
+                    </td>
+
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">No hay entregas activas en este momento.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div id="modalAsignar" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-orange-100 p-6 mx-4 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-2 mb-5 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Asignar Repartidor</h3>
+        </div>
+
+        <form id="formAsignar" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                    Personal Disponible
+                </label>
+                {{ form.id_repartidor(
+                class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl w-full p-3"
+                ) }}
+
+                {% if form.id_repartidor.errors %}
+                <p class="text-xs text-red-500 mt-1 font-semibold">
+                    {{ form.id_repartidor.errors[0] }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="flex gap-3 mt-6">
+                <button type="submit" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold
+                               rounded-xl py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Confirmar
+                </button>
+                <button type="button" onclick="cerrarModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold
+                               rounded-xl py-3 transition-all duration-200">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modalCompletar"
+    class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-green-100 p-6 mx-4">
+
+        <div class="flex items-center gap-2 mb-4">
+            <div class="w-1 h-5 bg-green-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Confirmar Entrega</h3>
+        </div>
+
+        <p class="text-sm text-gray-600 mb-6">
+            ¿Seguro que quieres marcar este pedido como <span class="font-bold text-green-600">entregado</span>?
+        </p>
+
+        <form id="formCompletar" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="flex gap-3">
+                <button type="submit"
+                    class="flex-1 bg-green-500 hover:bg-green-600 text-white text-sm font-bold py-3 rounded-xl shadow-md">
+                    Sí, completar
+                </button>
+
+                <button type="button" onclick="cerrarModalCompletar()"
+                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold py-3 rounded-xl">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModalAsignar(id) {
+        const modal = document.getElementById('modalAsignar');
+        const form = document.getElementById('formAsignar');
+        let urlAction = "{{ url_for('entregas.asignar', id_pedido=0) }}".replace('0', id);
+        form.action = urlAction;
+        modal.classList.remove('hidden');
+    }
+    function cerrarModal() {
+        document.getElementById('modalAsignar').classList.add('hidden');
+    }
+    window.onclick = function (event) {
+        const modal = document.getElementById('modalAsignar');
+        if (event.target == modal) cerrarModal();
+    }
+
+    function abrirModalCompletar(id) {
+        const modal = document.getElementById('modalCompletar');
+        const form = document.getElementById('formCompletar');
+
+        let urlAction = "{{ url_for('entregas.completar', id_pedido=0) }}".replace('0', id);
+        form.action = urlAction;
+
+        modal.classList.remove('hidden');
+    }
+
+    function cerrarModalCompletar() {
+        document.getElementById('modalCompletar').classList.add('hidden');
+    }
+
+    window.addEventListener('click', function (event) {
+        const modal = document.getElementById('modalCompletar');
+        if (event.target === modal) {
+            cerrarModalCompletar();
+        }
+    });
+
+</script>
+
+{% if abrir_modal %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        abrirModalAsignar("{{ pedido_id }}");
+    });
+</script>
+{% endif %}
+{% endblock %}

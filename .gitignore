@@ -1,0 +1,67 @@
+# ===== PYTHON =====
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# ===== VARIABLES DE ENTORNO =====
+.env
+.env.*
+
+# ===== NODE =====
+node_modules/
+
+# ===== BASE DE DATOS =====
+instance/
+*.db
+*.sqlite3
+
+# ===== EDITORES =====
+.vscode/
+.idea/
+*.swp
+*~
+
+# ===== SISTEMA OPERATIVO =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== TESTS =====
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== LOGS =====
+*.log
+*.log.*
+
+# ===== BACKUPS CON DATOS REALES =====
+*.sql
+backups/
+respaldos/*.sql
+respaldos/*.json
+respaldos/*.zip
+respaldos/*.gz
+respaldos/*.tar
+
+# ===== IMÁGENES SUBIDAS POR USUARIOS =====
+static/uploads/
+
+# ===== TAILWIND CSS COMPILADO =====
+# Regenerar con: npx tailwindcss -i ./static/src/input.css -o ./static/dist/output.css
+static/dist/
+
+# ===== FLASK =====
+flask_session/
+
+# ===== ARCHIVOS TEMPORALES =====
+*.tmp
+*.bak
+
+# ===== EXPORTACIONES Y REPORTES =====
+*.xlsx
+*.csv
+*.pdf

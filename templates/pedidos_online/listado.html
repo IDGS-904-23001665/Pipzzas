@@ -1,0 +1,159 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Pedidos Online{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Pedidos Online</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">En vivo</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+    <div
+        class="bg-gradient-to-br from-white to-orange-50 rounded-2xl shadow-md border-l-4 border-orange-500 p-4 transition-transform hover:scale-105 duration-200">
+        <div class="flex items-center justify-between">
+            <p class="text-xs text-orange-600 font-bold uppercase tracking-wide">Nuevos</p>
+            <span class="text-2xl text-orange-400"></span>
+        </div>
+        <p class="text-3xl font-black text-gray-800 mt-2">{{ conteos.get('NUEVO', 0) }}</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-white to-amber-50 rounded-2xl shadow-md border-l-4 border-amber-500 p-4 transition-transform hover:scale-105 duration-200">
+        <div class="flex items-center justify-between">
+            <p class="text-xs text-amber-600 font-bold uppercase tracking-wide">En Preparación</p>
+            <span class="text-2xl text-amber-400"></span>
+        </div>
+        <p class="text-3xl font-black text-gray-800 mt-2">{{ conteos.get('PREPARANDO', 0) }}</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-white to-green-50 rounded-2xl shadow-md border-l-4 border-green-500 p-4 transition-transform hover:scale-105 duration-200">
+        <div class="flex items-center justify-between">
+            <p class="text-xs text-green-600 font-bold uppercase tracking-wide">Terminados</p>
+            <span class="text-2xl text-green-400"></span>
+        </div>
+        <p class="text-3xl font-black text-gray-800 mt-2">{{ conteos.get('ENTREGADO', 0) }}</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-white to-red-50 rounded-2xl shadow-md border-l-4 border-red-400 p-4 transition-transform hover:scale-105 duration-200">
+        <div class="flex items-center justify-between">
+            <p class="text-xs text-red-500 font-bold uppercase tracking-wide">Cancelados</p>
+            <span class="text-2xl text-red-400"></span>
+        </div>
+        <p class="text-3xl font-black text-gray-800 mt-2">{{ conteos.get('CANCELADO', 0) }}</p>
+    </div>
+</div>
+
+<div
+    class="flex flex-wrap gap-2 mb-6 bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-orange-100 p-2 w-fit">
+    <a href="{{ url_for('pedidos_online.listado', estatus='NUEVO') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              {% if estatus_actual == 'NUEVO' %}bg-orange-500 text-white shadow-md{% else %}text-gray-600 hover:bg-orange-50 hover:text-orange-600{% endif %}">
+        Nuevos ({{ conteos.get('NUEVO', 0) }})
+    </a>
+    <a href="{{ url_for('pedidos_online.listado', estatus='PREPARANDO') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              {% if estatus_actual == 'PREPARANDO' %}bg-amber-500 text-white shadow-md{% else %}text-gray-600 hover:bg-amber-50 hover:text-amber-600{% endif %}">
+        En Proceso ({{ conteos.get('PREPARANDO', 0) }})
+    </a>
+    <a href="{{ url_for('pedidos_online.listado', estatus='ENTREGADO') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              {% if estatus_actual == 'ENTREGADO' %}bg-green-500 text-white shadow-md{% else %}text-gray-600 hover:bg-green-50 hover:text-green-600{% endif %}">
+        Terminados ({{ conteos.get('ENTREGADO', 0) }})
+    </a>
+    <a href="{{ url_for('pedidos_online.listado', estatus='CANCELADO') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              {% if estatus_actual == 'CANCELADO' %}bg-red-400 text-white shadow-md{% else %}text-gray-600 hover:bg-red-50 hover:text-red-500{% endif %}">
+        Cancelados ({{ conteos.get('CANCELADO', 0) }})
+    </a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6 backdrop-blur-sm">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        {{ macros.buscador(
+        url_for('pedidos_online.listado'),
+        q or '',
+        'Buscar por cliente o ID de pedido...',
+        'estatus',
+        estatus_actual
+        ) }}
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Cliente / Dirección</th>
+                    <th class="px-4 py-3">Productos</th>
+                    <th class="px-4 py-3">Total</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for p in pedidos %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3 font-mono text-xs font-bold text-orange-600 bg-orange-50/30 rounded-l-lg">#{{
+                        p.id }}</td>
+                    <td class="px-4 py-3">
+                        <p class="font-bold text-gray-800">{{ p.cliente_nombre }}</p>
+                        <p class="text-xs text-orange-500 mt-0.5 flex items-center gap-1">{{ p.direccion_envio }}</p>
+                    </td>
+                    <td class="px-4 py-3 text-gray-600 text-xs max-w-[260px] truncate" title="{{ p.productos or '' }}">
+                        {{ p.productos if p.productos else 'Sin detalles' }}
+                    </td>
+                    <td class="px-4 py-3 font-black text-orange-600 text-base">
+                        ${{ "%.2f"|format(p.total) }}
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            {% if p.estatus == 'NUEVO' %}
+                            <a href="{{ url_for('pedidos_online.cambiar_estado', id=p.id, nuevo_estatus='PREPARANDO') }}"
+                                class="text-xs font-bold text-white bg-orange-500 hover:bg-orange-600
+                                          px-3 py-1.5 rounded-xl transition shadow-sm hover:shadow">
+                                Aceptar Pedido
+                            </a>
+                            <a href="{{ url_for('pedidos_online.cambiar_estado', id=p.id, nuevo_estatus='CANCELADO') }}"
+                                class="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline"
+                                onclick="return confirm('¿Seguro que deseas cancelar este pedido?')">
+                                Cancelar
+                            </a>
+
+                            {% elif p.estatus == 'PREPARANDO' %}
+                            {% if p.tipo_entrega == 'RECOGER_TIENDA' %}
+                            <a href="{{ url_for('pedidos_online.cambiar_estado', id=p.id, nuevo_estatus='ENTREGADO') }}"
+                                class="text-xs font-bold text-white bg-green-500 hover:bg-green-600
+                  px-3 py-1.5 rounded-xl transition shadow-sm">
+                                Finalizar / Entregar
+                            </a>
+                            {% else %}
+                            <span class="text-xs text-blue-600 font-bold italic">
+                                Pasa a Entregas →
+                            </span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-xs text-gray-400 italic">Finalizado</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-4 py-12 text-center text-orange-400 text-sm font-semibold">
+                        No se encontraron pedidos en esta sección.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    setTimeout(function () { location.reload(); }, 60000);
+</script>
+
+{% endblock %}

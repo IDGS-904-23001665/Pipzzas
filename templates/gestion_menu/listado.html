@@ -1,0 +1,300 @@
+{% extends "layout.html" %}
+{% block title %}Gestión de Menú{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Gestión de Menú</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Catálogo</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex gap-2 mb-6 bg-white/80 backdrop-blur-sm rounded-2xl shadow-md border border-orange-100 p-2 w-fit">
+        {% for cat in ['Todas', 'Pizzas', 'Bebidas', 'Extras'] %}
+        <a href="{{ url_for('gestion_menu.listado', categoria=cat if cat != 'Todas' else '') }}" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+                  {% if categoria_actual == cat or (not categoria_actual and cat == 'Todas') %}
+                  bg-orange-500 text-white shadow-md
+                  {% else %}
+                  text-gray-600 hover:bg-orange-50 hover:text-orange-600
+                  {% endif %}">
+            {{ cat }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner mb-5">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Producto</th>
+                    <th class="px-4 py-3">Categoría</th>
+                    <th class="px-4 py-3">Precio</th>
+                    <th class="px-4 py-3">Visibilidad</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for p in productos %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-14 h-14 bg-orange-50 rounded-xl overflow-hidden flex items-center justify-center shrink-0 border border-orange-200">
+                                {% if p.imagen_url %}
+                                <img src="{{ url_for('static', filename=p.imagen_url) }}" alt="{{ p.nombre }}"
+                                    class="w-full h-full object-cover">
+                                {% else %}
+                                <div
+                                    class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-100 to-orange-50">
+                                    <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="font-bold text-gray-800 leading-tight">{{ p.nombre }}</p>
+                                <p class="text-xs text-orange-500 font-mono mt-1">ID: #{{ p.id_producto }}</p>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <span
+                            class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm uppercase">
+                            {{ p.categoria or 'General' }}
+                        </span>
+                    </td>
+
+                    <td class="px-4 py-3 font-black text-orange-600">
+                        ${{ '%.2f'|format(p.precio_online or 0) }}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        {% if p.visible_online %}
+                        <span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            Visible
+                        </span>
+                        {% else %}
+                        <span class="bg-gray-100 text-gray-500 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            Oculto
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+
+                            <form action="{{ url_for('gestion_menu.toggle_visibilidad', id=p.id_item) }}" method="POST"
+                                class="inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" title="Cambiar visibilidad"
+                                    class="transition-all duration-200 {% if p.visible_online %}text-green-500 hover:text-green-700{% else %}text-gray-400 hover:text-gray-600{% endif %}">
+                                    {% if p.visible_online %}
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7
+                                                 -1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7
+                                                 a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878
+                                                 l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59
+                                                 m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025
+                                                 0 01-4.132 4.411m0 0L21 21" />
+                                    </svg>
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <a href="{{ url_for('gestion_menu.editar_producto', id_item=p.id_item) }}"
+                                class="text-xs font-bold text-amber-600 hover:text-amber-800 transition-colors">
+                                Editar
+                            </a>
+
+                            <button
+                                onclick="abrirModal('{{ p.id_item }}', '{{ p.nombre|escape }}', '{{ p.precio_online or 0 }}', '{{ p.costo_produccion or 0 }}')"
+                                title="Actualizar precio"
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                                Precio
+                            </button>
+
+                            <button onclick="confirmarEliminar('{{ p.id_item }}', '{{ p.nombre|escape }}')"
+                                title="Eliminar del menú"
+                                class="text-xs font-bold text-red-500 hover:text-red-700 transition-colors">
+                                Eliminar
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">No hay productos registrados en esta
+                                categoría.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex gap-3 flex-wrap">
+        <a href="{{ url_for('gestion_menu.desde_receta') }}" class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200
+                  shadow-md hover:shadow-lg w-fit whitespace-nowrap">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                         M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            Agregar desde Receta
+        </a>
+
+        <a href="{{ url_for('gestion_menu.nuevo_producto') }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700
+                  text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200
+                  shadow-md hover:shadow-lg w-fit whitespace-nowrap">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Manual
+        </a>
+    </div>
+
+</div>
+
+<div id="modalPrecio" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-orange-100 p-6 mx-4 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-2 mb-5 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 id="m_nombre" class="text-lg font-black text-gray-800">Producto</h3>
+        </div>
+
+        <form action="{{ url_for('gestion_menu.actualizar_precio') }}" method="POST">
+            <input type="hidden" name="id_item" id="m_id">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div
+                class="bg-orange-50 text-orange-700 p-4 rounded-xl text-xs font-bold mb-5 flex items-center gap-2 border-l-4 border-orange-500">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z" />
+                </svg>
+                Costo registrado: $<span id="m_costo">0.00</span>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                    Nuevo Precio de Venta
+                </label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-orange-400 font-bold">$</span>
+                    <input type="number" step="0.01" name="precio" id="m_precio" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                                  focus:ring-orange-500 focus:border-orange-500 block w-full pl-8 p-3 outline-none
+                                  transition-all duration-200" placeholder="0.00">
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-6">
+                <button type="submit" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold
+                               rounded-xl py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Guardar
+                </button>
+                <button type="button" onclick="cerrarModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold
+                               rounded-xl py-3 transition-all duration-200">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModal(id, nombre, precio, costo) {
+        document.getElementById('m_id').value = id;
+        document.getElementById('m_nombre').innerText = nombre;
+        document.getElementById('m_precio').value = parseFloat(precio).toFixed(2);
+        let costoNum = parseFloat(costo);
+
+        console.log("Costo recibido:", costo);
+
+        document.getElementById('m_costo').innerText =
+            (!costo || isNaN(costoNum))
+                ? '0.00'
+                : costoNum.toFixed(2);
+        document.getElementById('modalPrecio').classList.remove('hidden');
+    }
+    function cerrarModal() {
+        document.getElementById('modalPrecio').classList.add('hidden');
+    }
+    window.onclick = function (event) {
+        let modal = document.getElementById('modalPrecio');
+        if (event.target == modal) cerrarModal();
+    }
+</script>
+
+<div id="modalEliminar" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-red-100 p-6 mx-4">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6
+                             m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-base font-black text-gray-800">Eliminar del menú</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Esta acción es reversible desde la base de datos</p>
+            </div>
+        </div>
+
+        <p class="text-sm text-gray-600 mb-5">
+            ¿Seguro que deseas eliminar <span id="el_nombre" class="font-bold text-gray-800"></span>
+            del menú online? El producto y su receta no se borrarán.
+        </p>
+
+        <form id="formEliminar" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-sm font-bold
+                               rounded-xl py-3 transition-all duration-200 shadow-md">
+                    Sí, eliminar
+                </button>
+                <button type="button" onclick="cerrarModalEliminar()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold
+                               rounded-xl py-3 transition-all duration-200">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function confirmarEliminar(id, nombre) {
+        document.getElementById('el_nombre').innerText = nombre;
+        document.getElementById('formEliminar').action = '/gestion-menu/eliminar/' + id;
+        document.getElementById('modalEliminar').classList.remove('hidden');
+    }
+    function cerrarModalEliminar() {
+        document.getElementById('modalEliminar').classList.add('hidden');
+    }
+    window.addEventListener('click', function (event) {
+        let modal = document.getElementById('modalEliminar');
+        if (event.target === modal) cerrarModalEliminar();
+    });
+</script>
+{% endblock %}

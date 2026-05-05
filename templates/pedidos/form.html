@@ -1,0 +1,306 @@
+{% extends "layout.html" %}
+{% block title %}Nuevo Pedido{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Pedidos</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Nuevo</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('pedidos.listado') }}"
+            class="text-orange-500 hover:text-orange-600 transition-all duration-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </a>
+        <div class="flex items-center gap-2">
+            <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+            <h2 class="text-xl font-black text-gray-800">Nuevo Pedido en Sucursal</h2>
+        </div>
+    </div>
+
+    <form method="post" action="{{ url_for('pedidos.nuevo') }}" id="formPedido">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <div class="space-y-5">
+
+                <div class="bg-white rounded-2xl shadow-md border border-orange-100 p-5">
+                    <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+                        <div class="w-1 h-4 bg-orange-500 rounded-full"></div>
+                        <h3 class="text-sm font-black text-gray-800 uppercase tracking-wide">Datos del Pedido</h3>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                                Mesa <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" name="mesa" id="mesa" min="1" max="99" class="w-full bg-orange-50 border-2 border-orange-200 rounded-xl px-4 py-2.5 text-sm
+                                          focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                                          transition-all duration-200" placeholder="Ej: 5">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">
+                                Cliente (opcional)
+                            </label>
+                            <select name="cliente_id" id="cliente_id" class="w-full bg-orange-50 border-2 border-orange-200 rounded-xl px-4 py-2.5 text-sm
+                                       focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                                       transition-all duration-200 cursor-pointer hover:border-orange-300">
+                                <option value>Sin cliente</option>
+                                {% for c in clientes %}
+                                <option value="{{ c.id_cliente }}">{{ c.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md border border-orange-100 p-5">
+                    <div class="flex items-center gap-2 mb-3 pb-2 border-b-2 border-orange-200">
+                        <div class="w-1 h-4 bg-orange-500 rounded-full"></div>
+                        <h3 class="text-sm font-black text-gray-800 uppercase tracking-wide">Productos Disponibles</h3>
+                    </div>
+
+                    <div class="relative mb-4">
+                        <input type="text" id="buscarProducto" placeholder="Buscar producto…" class="w-full bg-orange-50 border-2 border-orange-200 rounded-xl pl-10 pr-4 py-2.5 text-sm
+                                      focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                                      transition-all duration-200 placeholder:text-orange-300">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-orange-400" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+                        </svg>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1"
+                        id="catalogoProductos">
+                        {% for prod in productos %}
+                        <div class="producto-card border-2 border-orange-200 rounded-xl p-3 cursor-pointer
+                                    hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
+                            data-id="{{ prod.id_producto }}" data-nombre="{{ prod.nombre }}"
+                            data-precio="{{ prod.precio }}" data-stock="{{ prod.stock_actual|int }}"
+                            onclick="agregarAlCarrito(this)">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-gray-800 truncate">{{ prod.nombre }}</p>
+                                    {% if prod.descripcion %}
+                                    <p class="text-xs text-orange-500 truncate">{{ prod.descripcion }}</p>
+                                    {% endif %}
+                                </div>
+                                <span class="text-sm font-black text-orange-600 shrink-0">
+                                    ${{ '%.0f'|format(prod.precio|float) }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Stock: {{ prod.stock_actual|int }}</p>
+                        </div>
+                        {% else %}
+                        <p class="text-sm text-gray-400 col-span-2 text-center py-4">
+                            No hay productos disponibles.
+                        </p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-5 h-fit sticky top-6">
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+                    <div class="w-1 h-4 bg-orange-500 rounded-full"></div>
+                    <h3 class="text-sm font-black text-gray-800 uppercase tracking-wide">Resumen del Pedido</h3>
+                </div>
+
+                <div id="carritoItems" class="space-y-2 mb-4 min-h-[80px]">
+                    <p id="carritoVacio" class="text-sm text-orange-400 text-center py-4 font-semibold">
+                        Agrega productos desde el catálogo.
+                    </p>
+                </div>
+
+                <div id="inputsHidden"></div>
+
+                <hr class="my-4 border-orange-200">
+
+                <div class="space-y-1 text-sm">
+                    <div class="flex justify-between text-gray-600">
+                        <span class="font-semibold">Subtotal</span>
+                        <span id="resSubtotal" class="font-bold text-gray-800">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span class="font-semibold">IVA (16%)</span>
+                        <span id="resIva" class="font-bold text-gray-800">$0.00</span>
+                    </div>
+                    <div
+                        class="flex justify-between font-black text-gray-800 text-base pt-2 border-t-2 border-orange-200 mt-2">
+                        <span>Total</span>
+                        <span id="resTotal" class="text-orange-600">$0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="mt-5 w-full bg-orange-500 hover:bg-orange-600 text-white
+                               font-bold py-3 rounded-xl text-sm transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                    Confirmar Pedido
+                </button>
+                <a href="{{ url_for('pedidos.listado') }}"
+                    class="mt-3 block text-center text-sm font-semibold text-gray-500 hover:text-orange-600 transition-colors">
+                    Cancelar
+                </a>
+            </div>
+
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let carrito = {};
+
+    function agregarAlCarrito(card) {
+        const id = card.dataset.id;
+        const nombre = card.dataset.nombre;
+        const precio = parseFloat(card.dataset.precio);
+        const stock = parseInt(card.dataset.stock);
+
+        if (carrito[id]) {
+            if (carrito[id].cantidad >= stock) {
+                mostrarAlerta('No hay suficiente stock disponible.');
+                return;
+            }
+            carrito[id].cantidad++;
+        } else {
+            carrito[id] = { nombre, precio, cantidad: 1, stock };
+        }
+        renderCarrito();
+    }
+
+    function cambiarCantidad(id, delta) {
+        if (!carrito[id]) return;
+        const nueva = carrito[id].cantidad + delta;
+        if (nueva <= 0) {
+            delete carrito[id];
+        } else if (nueva > carrito[id].stock) {
+            mostrarAlerta('No hay más stock disponible.');
+            return;
+        } else {
+            carrito[id].cantidad = nueva;
+        }
+        renderCarrito();
+    }
+
+    function renderCarrito() {
+        const container = document.getElementById('carritoItems');
+        const inputsContainer = document.getElementById('inputsHidden');
+
+        container.innerHTML = '';
+        inputsContainer.innerHTML = '';
+
+        const ids = Object.keys(carrito);
+
+        if (ids.length === 0) {
+            container.innerHTML = '<p class="text-sm text-orange-400 text-center py-4 font-semibold">Agrega productos desde el catálogo.</p>';
+            calcularTotales(0);
+            return;
+        }
+
+        let subtotal = 0;
+
+        ids.forEach(id => {
+            const item = carrito[id];
+            const lineTotal = item.precio * item.cantidad;
+            subtotal += lineTotal;
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 bg-orange-50 rounded-xl px-3 py-2 border border-orange-100';
+            row.innerHTML = `
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-gray-800 truncate">${item.nombre}</p>
+                <p class="text-xs text-orange-500 font-semibold">$${item.precio.toFixed(2)} c/u</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button"
+                        onclick="cambiarCantidad('${id}', -1)"
+                        class="w-7 h-7 rounded-full bg-gray-200 hover:bg-red-200 text-gray-700
+                               font-black text-sm flex items-center justify-center transition-all duration-200">−</button>
+                <span class="text-sm font-black w-5 text-center text-gray-800">${item.cantidad}</span>
+                <button type="button"
+                        onclick="cambiarCantidad('${id}', 1)"
+                        class="w-7 h-7 rounded-full bg-gray-200 hover:bg-green-200 text-gray-700
+                               font-black text-sm flex items-center justify-center transition-all duration-200">+</button>
+            </div>
+            <span class="text-sm font-black text-orange-600 w-16 text-right">$${lineTotal.toFixed(2)}</span>
+        `;
+            container.appendChild(row);
+
+            const inp1 = document.createElement('input');
+            inp1.type = 'hidden';
+            inp1.name = 'producto_id[]';
+            inp1.value = id;
+
+            const inp2 = document.createElement('input');
+            inp2.type = 'hidden';
+            inp2.name = 'cantidad[]';
+            inp2.value = item.cantidad;
+
+            inputsContainer.appendChild(inp1);
+            inputsContainer.appendChild(inp2);
+        });
+
+        calcularTotales(subtotal);
+    }
+
+    function calcularTotales(subtotal) {
+        const iva = subtotal * 0.16;
+        const total = subtotal + iva;
+        document.getElementById('resSubtotal').textContent = `$${subtotal.toFixed(2)}`;
+        document.getElementById('resIva').textContent = `$${iva.toFixed(2)}`;
+        document.getElementById('resTotal').textContent = `$${total.toFixed(2)}`;
+    }
+
+    function mostrarAlerta(msg) {
+        let el = document.getElementById('alertaCarrito');
+        if (!el) {
+            el = document.createElement('p');
+            el.id = 'alertaCarrito';
+            el.className = 'text-xs text-red-500 font-semibold mt-2';
+            document.getElementById('carritoItems').before(el);
+        }
+        el.textContent = msg;
+        setTimeout(() => { el.textContent = ''; }, 3000);
+    }
+
+    document.getElementById('buscarProducto').addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('.producto-card').forEach(card => {
+            card.style.display = card.dataset.nombre.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+
+    document.getElementById('formPedido').addEventListener('submit', function (e) {
+        if (Object.keys(carrito).length === 0) {
+            e.preventDefault();
+            mostrarAlerta('Debes agregar al menos un producto al pedido.');
+            return;
+        }
+        const mesa = document.getElementById('mesa').value.trim();
+        if (!mesa) {
+            e.preventDefault();
+            mostrarAlerta('Debes asignar una mesa al pedido.');
+        }
+    });
+
+    const mesaInput = document.getElementById('mesa');
+
+    if (mesaInput) {
+        mesaInput.addEventListener('input', function () {
+            let valor = parseInt(this.value) || 0;
+
+            if (valor > 99) this.value = 99;
+            if (valor < 1 && this.value !== '') this.value = 1;
+        });
+    }
+</script>
+{% endblock %}

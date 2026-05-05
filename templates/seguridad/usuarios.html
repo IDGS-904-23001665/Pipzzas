@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+{% from "macros.html" import buscador, badge_estado, acciones_tabla, modal_confirmar, fecha %}
+
+{% block title %}Usuarios{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Usuarios</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Directorio</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+
+        {{ buscador(url_for('seguridad.listado_usuarios'), q, 'Buscar usuario...') }}
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ url_for('seguridad.listado_roles') }}"
+                class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700
+                      text-sm font-bold rounded-xl px-4 py-3 transition-all duration-200 hover:shadow-md whitespace-nowrap">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd" />
+                </svg>
+                Administrar Roles
+            </a>
+            <a href="{{ url_for('seguridad.nuevo_usuario') }}"
+                class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                      text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Nuevo Usuario
+            </a>
+        </div>
+    </div>
+
+    {% if q %}
+    <div class="bg-orange-50/50 rounded-xl p-3 mb-4 border-l-4 border-orange-500">
+        <p class="text-xs text-orange-600 font-semibold">
+            Resultados para: <span class="font-black text-orange-700">{{ q }}</span>
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Nombre completo</th>
+                    <th class="px-4 py-3">Usuario</th>
+                    <th class="px-4 py-3">Rol</th>
+                    <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Último acceso</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for u in usuarios %}
+                <tr
+                    class="hover:bg-orange-50/50 transition-all duration-150 {% if not u.activo %}opacity-60{% endif %}">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ u.nombre_completo }}</td>
+                    <td class="px-4 py-3 text-orange-600">{{ u.nombre_usuario }}</td>
+                    <td class="px-4 py-3">
+                        <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            {{ u.rol_nombre }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if u.bloqueado %}
+                        {{ badge_estado('BLOQUEADO') }}
+                        {% elif u.activo %}
+                        {{ badge_estado('ACTIVO') }}
+                        {% else %}
+                        {{ badge_estado('INACTIVO') }}
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-orange-500 font-semibold text-xs">
+                        {{ fecha(u.ultimo_acceso) }}
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <a href="{{ url_for('seguridad.editar_usuario', id=u.id_usuario) }}"
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                                Editar
+                            </a>
+                            {% if u.bloqueado %}
+                            <form method="POST" action="{{ url_for('seguridad.desbloquear_usuario', id=u.id_usuario) }}"
+                                class="inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                    class="text-xs font-bold text-amber-600 hover:text-amber-800 transition-colors">
+                                    Desbloquear
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if u.activo %}
+                            <button type="button" onclick="abrirModal({{ u.id_usuario }}, '{{ u.nombre_completo }}')"
+                                class="text-xs font-bold text-red-600 hover:text-red-800 transition-colors">
+                                Desactivar
+                            </button>
+                            {% else %}
+                            <form method="POST" action="{{ url_for('seguridad.activar_usuario', id=u.id_usuario) }}"
+                                class="inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                    class="text-xs font-bold text-green-600 hover:text-green-800 transition-colors">
+                                    Activar
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">
+                                {% if q %}
+                                No se encontraron usuarios con "{{ q }}".
+                                {% else %}
+                                Sin usuarios registrados.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{{ modal_confirmar(
+id_modal='modal-confirmar',
+titulo='Desactivar usuario',
+mensaje='Vas a desactivar a',
+id_form='form-modal',
+texto_boton='Sí, desactivar'
+) }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModal(id, nombre) {
+        document.getElementById('modal-confirmar-nombre').textContent = nombre;
+        document.getElementById('form-modal').action = '/usuarios/eliminar/' + id;
+        document.getElementById('modal-confirmar').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

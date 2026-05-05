@@ -1,0 +1,99 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Verificación de Seguridad{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen py-12">
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100"></div>
+        <div class="absolute inset-0 opacity-5">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"
+                preserveAspectRatio="none">
+                <defs>
+                    <pattern id="pizza-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <circle cx="15" cy="15" r="4" fill="#f97316" opacity="0.3" />
+                        <circle cx="45" cy="30" r="3" fill="#ea580c" opacity="0.2" />
+                        <circle cx="25" cy="50" r="3.5" fill="#c2410c" opacity="0.15" />
+                        <circle cx="50" cy="10" r="2.5" fill="#f97316" opacity="0.25" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pizza-pattern)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="max-w-sm mx-auto px-4">
+        <div
+            class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-8 transform transition-all duration-300 hover:shadow-3xl">
+
+            <div class="text-center mb-6">
+                <div class="relative inline-block mb-4">
+                    <div class="absolute inset-0 bg-orange-500 rounded-full blur-xl opacity-30 animate-pulse"></div>
+                    <div
+                        class="relative bg-gradient-to-br from-orange-500 to-orange-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto shadow-lg transform transition-all duration-300 hover:scale-110">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <div class="w-8 h-0.5 bg-orange-300 rounded-full"></div>
+                    <h2 class="text-2xl font-black text-gray-800">Verificación 2FA</h2>
+                    <div class="w-8 h-0.5 bg-orange-300 rounded-full"></div>
+                </div>
+                <p class="text-gray-500 font-medium text-sm mt-2">
+                    Hemos enviado un código de 6 dígitos a
+                </p>
+                <p class="font-black text-orange-600 text-sm mt-1">{{ correo }}</p>
+            </div>
+
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="text-center">
+                    <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-3">
+                        {{ form.codigo.label.text }}
+                    </label>
+
+                    {{ form.codigo(class="w-full bg-orange-50 border-2 border-orange-200 rounded-xl px-4 py-4
+                    text-center text-2xl tracking-[0.5em] font-mono outline-none focus:ring-2 focus:ring-orange-500
+                    focus:border-orange-500 transition-all duration-200",
+                    placeholder="000000", maxlength="6", autocomplete="off") }}
+
+                    {% for error in form.codigo.errors %}
+                    <p class="text-red-500 text-xs font-semibold mt-2 flex items-center justify-center gap-1">
+                        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+
+                    <div class="flex items-center justify-center gap-2 mt-3">
+                        <svg class="w-3 h-3 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="text-xs text-orange-500 font-semibold">Este código expira en 5 minutos.</p>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black py-3.5 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-md mt-4 flex items-center justify-center gap-2 group">
+                    <span>Verificar y Entrar</span>
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 text-center border-t-2 border-orange-100">
+                <a href="{{ url_for('tienda.login') }}"
+                    class="text-xs text-gray-400 font-semibold hover:text-orange-600 hover:underline transition-all duration-200">
+                    Cancelar y regresar al login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

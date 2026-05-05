@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+{% from "macros.html" import buscador, badge_activo, badge_numero,
+modal_confirmar, acciones_tabla %}
+
+{% block title %}Proveedores{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Proveedores</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Directorio</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+
+        {{ buscador(
+        url_for('proveedores.listado'),
+        q,
+        placeholder='Buscar por nombre o correo...'
+        ) }}
+
+        <a href="{{ url_for('proveedores.nuevo') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Proveedor
+        </a>
+    </div>
+
+    {% if q %}
+    <div class="bg-orange-50/50 rounded-xl p-3 mb-4 border-l-4 border-orange-500">
+        <p class="text-xs text-orange-600 font-semibold">
+            Resultados para: <span class="font-black text-orange-700">{{ q }}</span>
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Nombre</th>
+                    <th class="px-4 py-3">Correo</th>
+                    <th class="px-4 py-3">Teléfono</th>
+                    <th class="px-4 py-3">Insumos</th>
+                    <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Compras activas</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for p in proveedores %}
+                <tr
+                    class="hover:bg-orange-50/50 transition-all duration-150 {% if not p.activo %}opacity-60{% endif %}">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ p.nombre }}</td>
+                    <td class="px-4 py-3 text-orange-600">{{ p.correo }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ p.telefono or '—' }}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[140px] truncate"
+                        title="{{ p.insumos_suministra or '' }}">
+                        {{ p.insumos_suministra or '—' }}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        {{ badge_activo(p.activo) }}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        {% if p.compras_activas > 0 %}
+                        {{ badge_numero(p.compras_activas) }}
+                        {% else %}
+                        <span class="text-gray-400 text-xs font-semibold">0</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        {{ acciones_tabla(
+                        url_editar=url_for('proveedores.editar', id=p.id_proveedor) if p.activo else none,
+                        url_desactivar=url_for('proveedores.desactivar', id=p.id_proveedor) if p.activo else none,
+                        url_activar=url_for('proveedores.activar', id=p.id_proveedor) if not p.activo else none,
+                        activo=p.activo,
+                        nombre=p.nombre
+                        ) }}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">
+                                {% if q %}
+                                No se encontraron proveedores con "{{ q }}".
+                                {% else %}
+                                Sin proveedores registrados.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{{ modal_confirmar(
+id_modal='modal-confirmar',
+titulo='Confirmar acción',
+mensaje='Vas a desactivar a',
+id_form='form-modal',
+texto_boton='Sí, confirmar'
+) }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModal(url, nombre) {
+        document.getElementById('modal-confirmar-nombre').textContent = nombre;
+        document.getElementById('form-modal').action = url;
+        document.getElementById('modal-confirmar').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

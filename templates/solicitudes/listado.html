@@ -1,0 +1,304 @@
+{% extends "layout.html" %}
+{% block title %}Solicitud de Producción{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Solicitud de Producción</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Listado</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+    {% set listas = solicitudes | selectattr('estado', 'equalto', 'PENDIENTE')
+    | selectattr('orden_estado', 'equalto', 'COMPLETADA')
+    | list %}
+    {% if listas %}
+    <div class="flex items-start gap-3 bg-green-50 border-l-4 border-green-500 rounded-xl p-4 shadow-md">
+        <svg class="w-5 h-5 text-green-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd" />
+        </svg>
+        <div>
+            <p class="text-sm font-bold text-green-800">
+                {{ listas | length }} solicitud{% if listas|length > 1 %}es{% endif %} lista{% if listas|length > 1
+                %}s{% endif %} para atender
+            </p>
+            <p class="text-xs text-green-700 mt-0.5">
+                {% for s in listas %}
+                <span class="font-bold">{{ s.producto }}</span>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+                — La{% if listas|length > 1 %}s{% endif %} orden{% if listas|length > 1 %}es{% endif %} de producción
+                {% if listas|length > 1 %}están{% else %}está{% endif %} completada{% if listas|length > 1 %}s{% endif
+                %}.
+                {% if current_user.rol.nombre == 'VENTAS' %}Márcala{% if listas|length > 1 %}s{% endif %} como
+                atendida{% if listas|length > 1 %}s{% endif %} en la tabla.{% endif %}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+        <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+                <h2 class="text-sm font-black text-gray-800 uppercase tracking-wider">Solicitudes</h2>
+            </div>
+            {% if current_user.rol.nombre == 'VENTAS' %}
+            <a href="{{ url_for('solicitudes.nueva') }}"
+                class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                      text-sm font-bold rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Nueva Solicitud
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner mb-6">
+            <table class="w-full text-sm text-left text-gray-700">
+                <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                    <tr class="font-extrabold">
+                        <th class="px-4 py-3">Producto</th>
+                        <th class="px-4 py-3">Cant. solicitada</th>
+                        <th class="px-4 py-3">Fecha</th>
+                        <th class="px-4 py-3">Estado orden</th>
+                        <th class="px-4 py-3">Avance</th>
+                        <th class="px-4 py-3">Estado solicitud</th>
+                        {% if current_user.rol.nombre == 'VENTAS' %}
+                        <th class="px-4 py-3">Acciones</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-orange-100">
+                    {% for s in solicitudes %}
+                    <tr class="hover:bg-orange-50/50 transition-all duration-150
+                        {% if s.estado == 'PENDIENTE' and s.orden_estado == 'COMPLETADA' %}
+                        bg-green-50/50 border-l-4 border-l-green-500
+                        {% endif %}">
+                        <td class="px-4 py-3 font-bold text-gray-800">{{ s.producto }}</td>
+                        <td class="px-4 py-3 font-semibold text-gray-700">{{ s.cantidad_solicitada }}</td>
+                        <td class="px-4 py-3 text-orange-500 font-semibold text-xs">
+                            {{ s.fecha.strftime('%Y-%m-%d %H:%M') if s.fecha else '—' }}
+                        </td>
+                        <td class="px-4 py-3">
+                            {% if s.orden_folio %}
+                            <span class="font-mono text-xs font-bold text-orange-600">{{ s.orden_folio }}</span>
+                            {% if s.orden_estado == 'PENDIENTE' %}
+                            <span
+                                class="ml-1 bg-amber-100 text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">Pendiente</span>
+                            {% elif s.orden_estado == 'EN_PROCESO' %}
+                            <span
+                                class="ml-1 bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">En
+                                Proceso</span>
+                            {% elif s.orden_estado == 'COMPLETADA' %}
+                            <span
+                                class="ml-1 bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">Completada</span>
+                            {% elif s.orden_estado == 'CANCELADA' %}
+                            <span
+                                class="ml-1 bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">Cancelada</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-xs text-gray-400 font-semibold">Sin orden</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 w-36">
+                            {% if s.id_orden and s.cantidad_producida %}
+                            {% set pct = [(s.cantidad_producida / s.cantidad_solicitada * 100), 100]|min|int %}
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 bg-orange-100 rounded-full h-2 overflow-hidden">
+                                    <div class="h-2 rounded-full transition-all duration-300
+                                        {% if pct >= 100 %}bg-green-500
+                                        {% elif pct >= 50 %}bg-amber-400
+                                        {% else %}bg-red-400{% endif %}" style="width: {{ pct }}%">
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-gray-600 whitespace-nowrap">
+                                    {{ s.cantidad_producida }}/{{ s.cantidad_solicitada }}
+                                </span>
+                            </div>
+                            {% else %}
+                            <span class="text-xs text-gray-400">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            {% if s.estado == 'PENDIENTE' %}
+                            <span
+                                class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">Pendiente</span>
+                            {% elif s.estado == 'ATENDIDA' %}
+                            <span
+                                class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">Atendida</span>
+                            {% elif s.estado == 'CANCELADA' %}
+                            <span
+                                class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">Cancelada</span>
+                            {% endif %}
+                        </td>
+                        {% if current_user.rol.nombre == 'VENTAS' %}
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                {% if s.estado == 'PENDIENTE' and not s.id_orden %}
+                                <button type="button"
+                                    onclick="abrirModalVincular({{ s.id_solicitud }}, '{{ s.producto }}')"
+                                    class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                                    Vincular orden
+                                </button>
+                                {% endif %}
+                                {% if s.estado == 'PENDIENTE' and s.orden_estado == 'COMPLETADA' %}
+                                <form method="POST" action="{{ url_for('solicitudes.atender', id=s.id_solicitud) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit"
+                                        class="text-xs font-bold text-green-600 hover:text-green-800 transition-colors">
+                                        Marcar atendida
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if s.estado == 'PENDIENTE' %}
+                                <button type="button"
+                                    onclick="abrirModalCancelar({{ s.id_solicitud }}, '{{ s.producto }}')"
+                                    class="text-xs font-bold text-red-600 hover:text-red-800 transition-colors">
+                                    Cancelar
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="px-4 py-12 text-center">
+                            <div class="flex flex-col items-center gap-2">
+                                <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                <p class="text-orange-500 font-semibold text-sm">Sin solicitudes registradas.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if ordenes_disponibles %}
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-1 h-4 bg-orange-500 rounded-full"></div>
+            <h3 class="text-sm font-black text-gray-800 uppercase tracking-wider">Órdenes en curso</h3>
+        </div>
+        <div class="space-y-2">
+            {% for o in ordenes_disponibles %}
+            <div
+                class="flex items-center justify-between bg-orange-50/50 border-2 border-orange-200 rounded-xl px-4 py-3 hover:shadow-md transition-all duration-200">
+                <div>
+                    <span class="font-mono text-xs font-bold text-orange-600">{{ o.folio }}</span>
+                    <span class="ml-2 text-sm font-bold text-gray-800">{{ o.producto }}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-semibold text-gray-600">{{ o.cantidad }} uds.</span>
+                    {% if o.estado == 'PENDIENTE' %}
+                    <span
+                        class="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">Pendiente</span>
+                    {% elif o.estado == 'EN_PROCESO' %}
+                    <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">En
+                        Proceso</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<div id="modal-vincular"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Vincular orden</h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">
+            Solicitud: <span id="modal-vincular-producto" class="font-bold text-orange-600"></span>
+        </p>
+        <form id="form-vincular" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-4">
+                <label class="block mb-2 text-xs font-bold text-orange-600 uppercase tracking-wider">Orden de
+                    producción</label>
+                <select name="id_orden" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                               focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+                               transition-all duration-200 cursor-pointer hover:border-orange-300">
+                    <option value="">-- Selecciona --</option>
+                    {% for o in ordenes_disponibles %}
+                    <option value="{{ o.id_orden }}">{{ o.folio }} — {{ o.producto }} ({{ o.cantidad }} uds.)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex gap-3 justify-end">
+                <button type="button" onclick="document.getElementById('modal-vincular').classList.add('hidden')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                           text-sm rounded-xl px-5 py-2.5 transition-all duration-200">
+                    Cancelar
+                </button>
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                           text-sm rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Vincular
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-cancelar"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-black text-gray-800">¿Cancelar solicitud?</h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-5">
+            Vas a cancelar la solicitud de <span id="modal-cancelar-producto" class="font-bold text-orange-600"></span>.
+        </p>
+        <div class="flex gap-3 justify-end">
+            <button type="button" onclick="document.getElementById('modal-cancelar').classList.add('hidden')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                       text-sm rounded-xl px-5 py-2.5 transition-all duration-200">
+                No
+            </button>
+            <form id="form-cancelar" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-red-500 hover:bg-red-600 text-white font-bold
+                           text-sm rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Sí, cancelar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModalVincular(id, producto) {
+        document.getElementById('modal-vincular-producto').textContent = producto;
+        document.getElementById('form-vincular').action = '/solicitudes/' + id + '/vincular';
+        document.getElementById('modal-vincular').classList.remove('hidden');
+    }
+
+    function abrirModalCancelar(id, producto) {
+        document.getElementById('modal-cancelar-producto').textContent = producto;
+        document.getElementById('form-cancelar').action = '/solicitudes/' + id + '/cancelar';
+        document.getElementById('modal-cancelar').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

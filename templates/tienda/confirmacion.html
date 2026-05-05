@@ -1,0 +1,162 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Pedido Confirmado{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen py-12">
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-green-50 via-emerald-50 to-orange-50"></div>
+        <div class="absolute inset-0 opacity-5">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"
+                preserveAspectRatio="none">
+                <defs>
+                    <pattern id="confetti-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <circle cx="15" cy="15" r="3" fill="#f97316" opacity="0.3" />
+                        <circle cx="45" cy="30" r="2" fill="#22c55e" opacity="0.25" />
+                        <circle cx="25" cy="50" r="3.5" fill="#ea580c" opacity="0.2" />
+                        <circle cx="50" cy="10" r="2" fill="#10b981" opacity="0.3" />
+                        <rect x="35" y="55" width="4" height="4" fill="#f97316" opacity="0.2"
+                            transform="rotate(45 37 57)" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#confetti-pattern)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-center px-4">
+        <div class="max-w-md w-full">
+            <div
+                class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-8 text-center transform transition-all duration-500 hover:shadow-3xl animate-fade-in-up">
+                <div class="relative">
+                    <div class="absolute -top-2 -right-2 animate-ping">
+                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                    </div>
+                    <div class="absolute -top-2 -left-2 animate-ping delay-150">
+                        <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                    </div>
+                    <div
+                        class="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-5 animate-bounce shadow-lg">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                </div>
+
+                <h2 class="text-3xl font-black text-gray-800 mb-2">¡Pedido Confirmado!</h2>
+                <div class="inline-block bg-orange-100 rounded-full px-4 py-1 mb-4">
+                    <p class="text-orange-600 font-bold text-xs uppercase tracking-wider">¡Tu pizza está en camino!</p>
+                </div>
+                <p class="text-gray-500 font-medium mb-6">Gracias por tu preferencia. Hemos recibido tu pedido
+                    correctamente.</p>
+
+                <div
+                    class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-5 mb-5 border-2 border-orange-200 shadow-inner">
+                    <p class="text-xs text-orange-500 font-black mb-1 uppercase tracking-wider">Número de Pedido</p>
+                    <p class="text-3xl font-black text-orange-600 tracking-wider font-mono">#{{ folio }}</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3 border border-orange-100">
+                        <div class="flex items-center justify-center gap-1 mb-1">
+                            <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <p class="text-xs text-orange-500 font-black uppercase tracking-wider">Tiempo Estimado</p>
+                        </div>
+                        <p class="font-black text-gray-800 text-sm">{{ tiempo_estimado }}</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3 border border-orange-100">
+                        <div class="flex items-center justify-center gap-1 mb-1">
+                            <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <p class="text-xs text-orange-500 font-black uppercase tracking-wider">Tipo de Entrega</p>
+                        </div>
+                        <p class="font-black text-gray-800 text-sm">
+                            {{ 'A Domicilio' if tipo_entrega == 'DOMICILIO' else 'Recoger en Tienda' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div
+                    class="flex justify-between items-center mb-6 p-4 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl shadow-lg">
+                    <span class="text-sm font-black text-white uppercase tracking-wider">Total Pagado</span>
+                    <span class="text-white font-black text-2xl">${{ "%.2f"|format(total) }}</span>
+                </div>
+
+                <div class="inline-block bg-gray-100 rounded-full px-5 py-1.5 mb-6">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                        </svg>
+                        <p class="text-xs text-gray-600 font-bold">Pago en efectivo al recibir</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="{{ url_for('tienda.seguimiento', folio=folio) }}"
+                        class="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-sm py-3.5 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md flex items-center justify-center gap-2 group">
+                        <svg class="w-4 h-4 group-hover:animate-pulse" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        Rastrear Pedido
+                    </a>
+                    <a href="{{ url_for('tienda.inicio') }}" onclick="localStorage.removeItem('pipzzas_carrito')"
+                        class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-black text-sm py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group">
+                        <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        Inicio
+                    </a>
+                </div>
+
+                <div class="mt-6 pt-4 border-t-2 border-orange-100">
+                    <div class="flex items-center justify-center gap-2">
+                        <svg class="w-3 h-3 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="text-xs text-gray-400 font-semibold">Guarda tu número de pedido para rastrearlo
+                            fácilmente</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .delay-150 {
+        animation-delay: 0.15s;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    localStorage.removeItem('pipzzas_carrito');
+</script>
+{% endblock %}

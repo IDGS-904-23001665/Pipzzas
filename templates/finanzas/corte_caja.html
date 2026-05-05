@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+{% block title %}Finanzas / Corte de Caja{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Finanzas / Corte de Caja</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Caja</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="flex gap-3 flex-wrap mb-6">
+    <a href="{{ url_for('finanzas.corte_caja') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              {% if request.endpoint == 'finanzas.corte_caja' %}bg-orange-500 text-white shadow-md{% else %}bg-white border-2 border-orange-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600{% endif %}">
+        Corte de Caja
+    </a>
+    <a href="{{ url_for('finanzas.salidas') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 bg-white border-2 border-orange-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+        Salidas de Efectivo
+    </a>
+    {% if current_user.rol.nombre == 'ADMINISTRADOR' %}
+    <a href="{{ url_for('finanzas.utilidad_diaria') }}"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 bg-white border-2 border-orange-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+        Utilidad Diaria
+    </a>
+    {% endif %}
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div
+        class="bg-gradient-to-br from-white to-orange-50 rounded-2xl shadow-md border-l-4 border-orange-500 p-5 transition-transform hover:scale-105 duration-200">
+        <p class="text-xs font-bold text-orange-600 uppercase tracking-wider mb-1">Total de Ventas del Día</p>
+        <p class="text-3xl font-black text-orange-600 mt-2">
+            ${{ "%.2f"|format(resumen_hoy.total_ventas | float) }}
+        </p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-white to-amber-50 rounded-2xl shadow-md border-l-4 border-amber-500 p-5 transition-transform hover:scale-105 duration-200">
+        <p class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Número de Pedidos</p>
+        <p class="text-3xl font-black text-gray-800 mt-2">{{ resumen_hoy.num_pedidos }}</p>
+    </div>
+    <div
+        class="bg-gradient-to-br from-white to-green-50 rounded-2xl shadow-md border-l-4 border-green-500 p-5 transition-transform hover:scale-105 duration-200">
+        <p class="text-xs font-bold text-green-600 uppercase tracking-wider mb-1">Ticket Promedio</p>
+        <p class="text-3xl font-black text-green-600 mt-2">
+            ${{ "%.2f"|format(resumen_hoy.ticket_promedio | float) }}
+        </p>
+    </div>
+</div>
+
+<div class="mb-6">
+    {% if corte_hoy %}
+    <button disabled
+        class="px-6 py-3 rounded-xl text-sm font-bold bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200">
+        Corte ya realizado hoy
+    </button>
+    {% else %}
+    <button id="btn-corte"
+        class="px-6 py-3 rounded-xl text-sm font-bold bg-orange-500 text-white hover:bg-orange-600 transition-all duration-200 shadow-md hover:shadow-lg">
+        Realizar Corte de Caja
+    </button>
+    {% endif %}
+</div>
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 overflow-hidden">
+    <div class="px-6 py-4 border-b-2 border-orange-200 bg-gradient-to-r from-white to-orange-50/30">
+        <div class="flex items-center gap-2">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h2 class="text-sm font-black text-gray-800 uppercase tracking-wider">Historial de Cortes</h2>
+        </div>
+    </div>
+    {% if historial %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-orange-100 text-sm">
+            <thead class="bg-orange-50">
+                <tr class="text-orange-700 text-xs font-extrabold uppercase">
+                    <th class="px-6 py-3 text-left">Fecha</th>
+                    <th class="px-6 py-3 text-right">Total Ingresos</th>
+                    <th class="px-6 py-3 text-right">Total Salidas</th>
+                    <th class="px-6 py-3 text-right">Utilidad</th>
+                    <th class="px-6 py-3 text-center">Pedidos</th>
+                    <th class="px-6 py-3 text-left">Realizado por</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-50">
+                {% for c in historial %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-6 py-3 text-gray-700 font-bold">{{ c.fecha }}</td>
+                    <td class="px-6 py-3 text-right font-semibold text-gray-800">${{ "%.2f"|format(c.total_ingresos |
+                        float) }}</td>
+                    <td class="px-6 py-3 text-right text-gray-600">${{ "%.2f"|format(c.total_salidas | float) }}</td>
+                    <td class="px-6 py-3 text-right font-bold
+                        {% if c.utilidad | float >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                        ${{ "%.2f"|format(c.utilidad | float) }}
+                    </td>
+                    <td class="px-6 py-3 text-center font-bold text-gray-800">{{ c.num_pedidos }}</td>
+                    <td class="px-6 py-3 text-gray-600">{{ c.usuario or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-12 text-center">
+        <div class="flex flex-col items-center gap-2">
+            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="text-orange-500 font-semibold text-sm">Aún no hay cortes de caja registrados.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div id="modal-corte" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Confirmar Corte de Caja</h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-5">
+            ¿Está seguro de realizar el corte de caja del día de hoy?
+        </p>
+        <p class="text-sm font-bold text-red-600 mb-5">
+            Esta acción es irreversible.
+        </p>
+
+        <div class="space-y-3 mb-6 bg-orange-50 rounded-xl p-4">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-600 font-semibold">Total de ventas:</span>
+                <span id="modal-ventas" class="font-bold text-orange-600">—</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-600 font-semibold">Total de salidas:</span>
+                <span id="modal-salidas" class="font-bold text-gray-800">—</span>
+            </div>
+            <div class="border-t border-orange-200 pt-3 flex justify-between text-sm">
+                <span class="font-bold text-gray-800">Utilidad del día:</span>
+                <span id="modal-utilidad" class="font-black text-green-600">—</span>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('finanzas.realizar_corte') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="flex gap-3 justify-end">
+                <button type="button" id="btn-cancelar-modal"
+                    class="px-5 py-2.5 rounded-xl text-sm font-semibold border-2 border-orange-200 text-gray-700 hover:bg-orange-50 transition-all duration-200">
+                    Cancelar
+                </button>
+                <button type="submit"
+                    class="px-5 py-2.5 rounded-xl text-sm font-bold bg-orange-500 text-white hover:bg-orange-600 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Confirmar Corte
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const btnCorte = document.getElementById('btn-corte');
+    const modal = document.getElementById('modal-corte');
+    const btnCancelar = document.getElementById('btn-cancelar-modal');
+
+    const totalVentas = {{ resumen_hoy.total_ventas  | float }};
+    const totalSalidas = {{ resumen_hoy.total_salidas | float }};
+    const utilidad = totalVentas - totalSalidas;
+
+    if (btnCorte) {
+        btnCorte.addEventListener('click', () => {
+            document.getElementById('modal-ventas').textContent = '$' + totalVentas.toFixed(2);
+            document.getElementById('modal-salidas').textContent = '$' + totalSalidas.toFixed(2);
+            const utilEl = document.getElementById('modal-utilidad');
+            utilEl.textContent = '$' + utilidad.toFixed(2);
+            utilEl.className = 'font-black ' + (utilidad >= 0 ? 'text-green-600' : 'text-red-600');
+            modal.classList.remove('hidden');
+        });
+    }
+
+    if (btnCancelar) {
+        btnCancelar.addEventListener('click', () => modal.classList.add('hidden'));
+    }
+
+    modal && modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.add('hidden');
+    });
+</script>
+{% endblock %}

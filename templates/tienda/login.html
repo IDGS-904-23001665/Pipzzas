@@ -1,0 +1,99 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen py-12">
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100"></div>
+        <div class="absolute inset-0 opacity-5">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"
+                preserveAspectRatio="none">
+                <defs>
+                    <pattern id="pizza-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <circle cx="15" cy="15" r="4" fill="#f97316" opacity="0.3" />
+                        <circle cx="45" cy="30" r="3" fill="#ea580c" opacity="0.2" />
+                        <circle cx="25" cy="50" r="3.5" fill="#c2410c" opacity="0.15" />
+                        <circle cx="50" cy="10" r="2.5" fill="#f97316" opacity="0.25" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pizza-pattern)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="max-w-sm mx-auto px-4">
+        <div
+            class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-8 transform transition-all duration-300 hover:shadow-3xl">
+            <div class="text-center mb-8">
+                <div class="flex justify-center mb-4">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}"
+                        class="h-24 w-auto drop-shadow-lg transform transition-all duration-300 hover:scale-105"
+                        alt="Logo Pipzzas" />
+                </div>
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <div class="w-8 h-0.5 bg-orange-300 rounded-full"></div>
+                    <h2 class="text-2xl font-black text-gray-800">Bienvenido</h2>
+                    <div class="w-8 h-0.5 bg-orange-300 rounded-full"></div>
+                </div>
+                <p class="text-gray-500 text-sm font-medium">Inicia sesión en tu cuenta</p>
+            </div>
+
+            <form method="POST" class="space-y-5" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="group">
+                    <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1.5">
+                        {{ form.correo.label.text }}
+                    </label>
+                    {{ form.correo(class="w-full bg-orange-50 border-2 border-orange-200 rounded-xl px-4 py-3 text-sm
+                    outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                    transition-all duration-200 group-hover:border-orange-300",
+                    placeholder="juan@email.com", minlength="3", maxlength="100") }}
+                    {% for error in form.correo.errors %}
+                    <p class="text-red-500 text-xs font-semibold mt-1 flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+                </div>
+
+                <div class="group">
+                    <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1.5">
+                        {{ form.password.label.text }}
+                    </label>
+                    {{ form.password(class="w-full bg-orange-50 border-2 border-orange-200 rounded-xl px-4 py-3 text-sm
+                    outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                    transition-all duration-200 group-hover:border-orange-300",
+                    placeholder="••••••", minlength="6", maxlength="250") }}
+                    {% for error in form.password.errors %}
+                    <p class="text-red-500 text-xs font-semibold mt-1 flex items-center gap-1">
+                        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+                        {{ error }}
+                    </p>
+                    {% endfor %}
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black py-3.5 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-md mt-2 flex items-center justify-center gap-2 group">
+                    <span>Iniciar Sesión</span>
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 text-center border-t-2 border-orange-100">
+                <p class="text-sm text-gray-500 font-semibold">
+                    ¿No tienes cuenta?
+                    <a href="{{ url_for('tienda.registro') }}"
+                        class="text-orange-600 font-black hover:text-orange-700 hover:underline transition-colors ml-1">
+                        Regístrate
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

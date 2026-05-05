@@ -1,0 +1,313 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Dashboard</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Panel de control</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if rol == 'ADMINISTRADOR' %}
+
+{% if alertas_insumos %}
+<div class="mb-5">
+    {% for ins in alertas_insumos %}
+    <div class="flex items-center gap-3 bg-amber-50 border-l-4 border-amber-500 text-amber-800
+                rounded-xl p-4 mb-2 text-sm shadow-md">
+        <svg class="w-5 h-5 shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd"
+                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd" />
+        </svg>
+        <span>
+            <strong class="font-black">{{ ins.nombre }}</strong> en nivel mínimo —
+            Stock actual: <strong class="font-bold">{{ ins.stock_actual }} {{ ins.unidad_base }}</strong>
+            (mínimo: {{ ins.stock_minimo }} {{ ins.unidad_base }})
+        </span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="bg-gradient-to-r from-white to-orange-50 rounded-2xl shadow-lg border-l-4 border-orange-500 p-5 mb-6">
+    <form method="GET" action="{{ url_for('dashboard.dashboard') }}" class="flex flex-wrap items-end gap-3">
+        <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-orange-600 uppercase tracking-wider">
+                Desde
+            </label>
+            <input type="date" name="desde" value="{{ fecha_desde }}"
+                class="bg-orange-50 border-2 border-orange-200 rounded-xl text-sm text-gray-700
+                       px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all duration-200">
+        </div>
+        <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-orange-600 uppercase tracking-wider">
+                Hasta
+            </label>
+            <input type="date" name="hasta" value="{{ fecha_hasta }}"
+                class="bg-orange-50 border-2 border-orange-200 rounded-xl text-sm text-gray-700
+                       px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all duration-200">
+        </div>
+        <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold
+                   rounded-xl px-5 py-2 transition-all duration-200 shadow-md hover:shadow-lg">
+            Aplicar
+        </button>
+        {% if filtro_activo %}
+        <a href="{{ url_for('dashboard.dashboard') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold
+                   rounded-xl px-4 py-2 transition-all duration-200">
+            Limpiar
+        </a>
+        <span class="text-xs text-orange-600 font-bold self-center bg-orange-50 px-3 py-1 rounded-full">
+            ● Filtro activo: {{ fecha_desde }} → {{ fecha_hasta }}
+        </span>
+        {% endif %}
+    </form>
+</div>
+
+{% endif %}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <div
+        class="bg-gradient-to-br from-white to-orange-50 rounded-2xl shadow-md border-l-4 border-orange-500 p-5 transition-transform hover:scale-105 duration-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Ventas del día</span>
+        <span class="text-3xl font-black text-gray-800 mt-2 block">
+            ${{ '%.2f'|format((stats.ventas_hoy or 0)|float) }}
+        </span>
+        <span class="text-xs text-gray-500 mt-1 block">Pedidos entregados hoy</span>
+    </div>
+
+    <div
+        class="bg-gradient-to-br from-white to-amber-50 rounded-2xl shadow-md border-l-4 border-amber-500 p-5 transition-transform hover:scale-105 duration-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Pedidos hoy</span>
+        <span class="text-3xl font-black text-gray-800 mt-2 block">
+            {{ stats.pedidos_hoy or 0 }}
+        </span>
+        <span class="text-xs text-gray-500 mt-1 block">Sin cancelados</span>
+    </div>
+
+    <div
+        class="bg-gradient-to-br from-white to-yellow-50 rounded-2xl shadow-md border-l-4 border-yellow-500 p-5 transition-transform hover:scale-105 duration-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-yellow-600">Insumos en mínimo</span>
+        <span class="text-3xl font-black mt-2 block
+                     {% if (stats.insumos_en_minimo or 0) > 0 %}text-yellow-500{% else %}text-gray-800{% endif %}">
+            {{ stats.insumos_en_minimo or 0 }}
+        </span>
+        <span class="text-xs text-gray-500 mt-1 block">
+            {% if (stats.insumos_en_minimo or 0) > 0 %}Requieren reabastecimiento
+            {% else %}Stock en niveles normales{% endif %}
+        </span>
+    </div>
+
+    <div
+        class="bg-gradient-to-br from-white to-green-50 rounded-2xl shadow-md border-l-4 border-green-500 p-5 transition-transform hover:scale-105 duration-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-green-600">Utilidad del día</span>
+        <span class="text-3xl font-black mt-2 block
+                     {% if (stats.utilidad_hoy or 0)|float >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+            ${{ '%.2f'|format((stats.utilidad_hoy or 0)|float) }}
+        </span>
+        <span class="text-xs text-gray-500 mt-1 block">Ventas menos salidas</span>
+    </div>
+
+</div>
+
+{% if rol == 'ADMINISTRADOR' %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+
+    <div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-5">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-sm font-black text-gray-800">
+                {% if filtro_activo %}
+                Ventas del período ({{ fecha_desde }} → {{ fecha_hasta }})
+                {% else %}
+                Ventas de los últimos 7 días
+                {% endif %}
+            </h3>
+        </div>
+        <canvas id="chart7dias" height="160"></canvas>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-5">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h3 class="text-sm font-black text-gray-800">
+                Top 5 productos más vendidos
+                {% if filtro_activo %}
+                <span class="text-xs font-normal text-orange-500">({{ fecha_desde }} → {{ fecha_hasta }})</span>
+                {% endif %}
+            </h3>
+        </div>
+        <canvas id="chartTop" height="160"></canvas>
+    </div>
+
+</div>
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-5 mb-6">
+    <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+        <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+        <h3 class="text-sm font-black text-gray-800">
+            {% if filtro_activo %}
+            Ventas mensuales del período seleccionado
+            {% else %}
+            Ventas mensuales del año
+            {% endif %}
+        </h3>
+    </div>
+    <canvas id="chartMensual" height="100"></canvas>
+</div>
+
+{% if utilidad_tabla %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-5">
+    <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+        <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+        <h3 class="text-sm font-black text-gray-800">Costo y utilidad por producto</h3>
+    </div>
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Producto</th>
+                    <th class="px-4 py-3">Precio venta</th>
+                    <th class="px-4 py-3">Costo</th>
+                    <th class="px-4 py-3">Utilidad</th>
+                    <th class="px-4 py-3">Margen %</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for p in utilidad_tabla %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ p.nombre }}</td>
+                    <td class="px-4 py-3 font-semibold text-gray-700">${{ '%.2f'|format(p.precio_venta|float) }}</td>
+                    <td class="px-4 py-3 text-gray-600">${{ '%.2f'|format(p.costo_produccion|float) }}</td>
+                    <td class="px-4 py-3 font-bold text-green-600">${{ '%.2f'|format(p.utilidad_unitaria|float) }}</td>
+                    <td class="px-4 py-3">
+                        {% set margen = p.margen_porcentaje|float %}
+                        <div class="flex items-center gap-2">
+                            <div class="w-20 bg-orange-100 rounded-full h-2 overflow-hidden">
+                                <div class="h-2 rounded-full transition-all duration-300
+                                {% if margen >= 60 %}bg-green-500
+                                {% elif margen >= 40 %}bg-amber-400
+                                {% else %}bg-red-400{% endif %}" style="width: {{ [margen, 100]|min }}%">
+                                </div>
+                            </div>
+                            <span class="text-xs font-black
+                            {% if margen >= 60 %}text-green-600
+                            {% elif margen >= 40 %}text-amber-600
+                            {% else %}text-red-600{% endif %}">
+                                {{ '%.1f'|format(margen) }}%
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="bg-gradient-to-r from-white to-orange-50 rounded-2xl shadow-xl border-l-4 border-orange-500 p-8">
+    <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+            <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm text-gray-600">
+                Bienvenido, <span class="font-bold text-orange-600">{{ current_user.nombre_completo }}</span>.
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Usa el menú lateral para acceder a tus módulos.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if rol == 'ADMINISTRADOR' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const data7dias = {{ chart_7dias | safe }};
+    const dataMensual = {{ chart_mensual | safe }};
+    const dataTop = {{ chart_top | safe }};
+
+    const ORANGE = '#f97316';
+    const ORANGE_LIGHT = 'rgba(249,115,22,0.15)';
+    const GRAY = '#e5e7eb';
+
+    new Chart(document.getElementById('chart7dias'), {
+        type: 'bar',
+        data: {
+            labels: data7dias.labels.length ? data7dias.labels : ['Sin datos'],
+            datasets: [{
+                label: 'Ventas ($)',
+                data: data7dias.ventas.length ? data7dias.ventas : [0],
+                backgroundColor: ORANGE,
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: GRAY } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartMensual'), {
+        type: 'line',
+        data: {
+            labels: dataMensual.labels.length ? dataMensual.labels : ['Sin datos'],
+            datasets: [{
+                label: 'Ventas ($)',
+                data: dataMensual.ventas.length ? dataMensual.ventas : [0],
+                borderColor: ORANGE,
+                backgroundColor: ORANGE_LIGHT,
+                borderWidth: 2,
+                pointBackgroundColor: ORANGE,
+                tension: 0.4,
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: GRAY } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartTop'), {
+        type: 'bar',
+        data: {
+            labels: dataTop.labels.length ? dataTop.labels : ['Sin datos'],
+            datasets: [{
+                label: 'Unidades vendidas',
+                data: dataTop.valores.length ? dataTop.valores : [0],
+                backgroundColor: ORANGE,
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, grid: { color: GRAY } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

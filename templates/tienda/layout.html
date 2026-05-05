@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pipzzas — {% block title %}Tienda{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pipzzas: {
+                            50: "#fff7ed",
+                            100: "#ffedd5",
+                            200: "#fed7aa",
+                            400: "#fb923c",
+                            600: "#f97316",
+                            700: "#ea580c",
+                            800: "#c2410c",
+                            900: "#9a3412",
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 antialiased">
+    <nav
+        class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b-2 border-orange-200 px-6 py-3 flex items-center justify-between shadow-md">
+        <a href="{{ url_for('tienda.inicio') }}" class="flex items-center gap-2 group">
+            <div
+                class="bg-gradient-to-br from-orange-500 to-orange-600 text-white font-black text-sm w-9 h-9 rounded-full flex items-center justify-center shadow-md group-hover:scale-110 transition-transform duration-300">
+                P
+            </div>
+            <span
+                class="text-gray-800 font-black text-xl tracking-tight group-hover:text-orange-600 transition-colors">Pipzzas</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8">
+            <a href="{{ url_for('tienda.inicio') }}"
+                class="text-sm font-bold text-gray-600 hover:text-orange-600 transition-all duration-200 hover:scale-105">Inicio</a>
+            <a href="{{ url_for('tienda.menu') }}"
+                class="text-sm font-bold text-gray-600 hover:text-orange-600 transition-all duration-200 hover:scale-105">Menú</a>
+            <a href="{{ url_for('tienda.contacto') }}"
+                class="text-sm font-bold text-gray-600 hover:text-orange-600 transition-all duration-200 hover:scale-105">Contacto</a>
+            {% if session.get('cliente_id') %}
+            <a href="{{ url_for('tienda.seguimiento') }}"
+                class="text-sm font-bold text-gray-600 hover:text-orange-600 transition-all duration-200 hover:scale-105">Rastrear
+                Pedido</a>
+            <a href="{{ url_for('tienda.mis_pedidos') }}"
+                class="text-sm font-bold text-gray-600 hover:text-orange-600 transition-all duration-200 hover:scale-105">Mis
+                Pedidos</a>
+            {% endif %}
+        </div>
+
+        <div class="flex items-center gap-4">
+            {% if session.get('cliente_id') %}
+            <a href="{{ url_for('tienda.seguimiento') }}"
+                class="md:hidden relative text-gray-600 hover:text-orange-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('tienda.carrito') }}"
+                class="relative text-gray-600 hover:text-orange-600 transition-colors group">
+                <svg class="w-7 h-7 group-hover:scale-110 transition-transform duration-200" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-10H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 21a1 1 0 100-2 1 1 0 000 2zm10 0a1 1 0 100-2 1 1 0 000 2z" />
+                </svg>
+                <span id="badge-carrito"
+                    class="absolute -top-2 -right-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-[10px] font-black rounded-full w-5 h-5 flex items-center justify-center hidden shadow-md">
+                    0
+                </span>
+            </a>
+
+            {% if session.get('cliente_id') %}
+            <div class="relative group z-50">
+                <button
+                    class="flex items-center gap-1.5 text-sm font-black text-gray-700 hover:text-orange-600 transition-colors focus:outline-none py-2 px-2 rounded-xl hover:bg-orange-50">
+                    <div
+                        class="w-7 h-7 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center text-white text-xs font-black">
+                        {{ session.get('cliente_nombre', 'U')[0] | upper }}
+                    </div>
+                    {{ session.get('cliente_nombre', 'Mi cuenta') }}
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div
+                    class="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border-2 border-orange-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right group-hover:scale-100 scale-95">
+                    <a href="{{ url_for('tienda.perfil') }}"
+                        class="block px-5 py-3 text-sm font-bold text-gray-700 hover:bg-orange-50 hover:text-orange-600 rounded-t-2xl transition-colors">
+                        Mi Perfil
+                    </a>
+                    <div class="border-t border-orange-100"></div>
+                    <a href="{{ url_for('tienda.logout_cliente') }}"
+                        class="block px-5 py-3 text-sm font-bold text-red-500 hover:bg-red-50 rounded-b-2xl transition-colors">
+                        Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('tienda.login') }}"
+                    class="text-sm font-bold text-gray-600 hover:text-orange-600 transition-colors hidden sm:block">
+                    Iniciar sesión
+                </a>
+                <a href="{{ url_for('tienda.registro') }}"
+                    class="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-xs font-black px-4 py-2 rounded-full transition-all duration-200 shadow-md hover:shadow-lg hover:scale-105">
+                    Registrarse
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for
+    category, message in messages %}
+    <div
+        class="mx-6 mt-4 p-4 rounded-xl text-sm font-bold animate-fade-in {% if category == 'danger' %}bg-red-50 text-red-700 border-l-4 border-red-500 {% elif category == 'success' %}bg-green-50 text-green-700 border-l-4 border-green-500 {% else %}bg-blue-50 text-blue-700 border-l-4 border-blue-500{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %} {% endwith %} {% block content %}{% endblock %}
+
+    <a href="{{ url_for('seguridad.login') }}"
+        class="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-black px-5 py-3 rounded-full shadow-xl transition-all duration-300 hover:scale-110 group">
+        <svg class="w-4 h-4 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9
+                 M9 21H5a2 2 0 01-2-2V9m0 0h18" />
+        </svg>
+        Panel Admin
+    </a>
+
+    <script>
+        function getCarrito() {
+            return JSON.parse(localStorage.getItem("pipzzas_carrito") || "[]");
+        }
+
+        function setCarrito(carrito) {
+            localStorage.setItem("pipzzas_carrito", JSON.stringify(carrito));
+            actualizarBadge();
+        }
+
+        function actualizarBadge() {
+            const carrito = getCarrito();
+            const total = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+            const badge = document.getElementById("badge-carrito");
+
+            if (badge) {
+                badge.textContent = total;
+                badge.classList.toggle("hidden", total === 0);
+            }
+        }
+
+        function agregarAlCarrito(id, nombre, precio, imagen) {
+            const carrito = getCarrito();
+            const idx = carrito.findIndex((i) => i.id === id);
+
+            if (idx >= 0) {
+                carrito[idx].cantidad += 1;
+            } else {
+                carrito.push({ id, nombre, precio, imagen, cantidad: 1 });
+            }
+
+            setCarrito(carrito);
+            mostrarToast(nombre + " agregado al carrito");
+        }
+
+        function mostrarToast(msg) {
+            const t = document.createElement("div");
+            t.className =
+                "fixed bottom-6 left-1/2 -translate-x-1/2 bg-gradient-to-r from-gray-800 to-gray-900 text-white " +
+                "text-sm font-bold px-6 py-3 rounded-full shadow-2xl z-50 transition-all duration-300 flex items-center gap-2";
+            t.innerHTML = `
+<svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+</svg>
+                ${msg}
+            `;
+            document.body.appendChild(t);
+
+            setTimeout(() => {
+                t.style.opacity = "0";
+                t.style.transform = "translateX(-50%) translateY(20px)";
+                setTimeout(() => t.remove(), 300);
+            }, 2500);
+        }
+
+        document.addEventListener("DOMContentLoaded", actualizarBadge);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

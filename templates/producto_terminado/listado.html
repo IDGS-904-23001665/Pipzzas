@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% from "macros.html" import fecha %}
+
+{% block title %}Producto Terminado{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Producto Terminado</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Existencias</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-2">
+            <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+            <h3 class="text-lg font-black text-gray-800">Existencias actuales</h3>
+        </div>
+
+        <div class="flex gap-2 flex-wrap">
+            <a href="{{ url_for('producto_terminado.movimientos') }}" class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700
+                      text-sm font-bold rounded-xl px-4 py-2.5 transition-all duration-200 hover:shadow-md">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Historial de movimientos
+            </a>
+
+            {% if current_user.rol.nombre == 'ADMINISTRADOR' %}
+            <a href="{{ url_for('producto_terminado.ajuste') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                      text-sm font-bold rounded-xl px-4 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Ajuste manual
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Producto</th>
+                    <th class="px-4 py-3">Precio</th>
+                    <th class="px-4 py-3">Stock actual</th>
+                    <th class="px-4 py-3">Última entrada</th>
+                    <th class="px-4 py-3">Último descuento</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for p in productos %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3">
+                        <p class="font-bold text-gray-800">{{ p.nombre }}</p>
+                        {% if p.descripcion %}
+                        <p class="text-xs text-orange-500 font-semibold mt-0.5">{{ p.descripcion }}</p>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-bold text-orange-600">${{ '%.2f'|format(p.precio|float) }}</td>
+                    <td class="px-4 py-3">
+                        <span class="font-black text-lg
+                        {% if p.stock_actual == 0 %}text-red-600
+                        {% elif p.stock_actual <= 5 %}text-amber-600
+                        {% else %}text-gray-800{% endif %}">
+                            {{ p.stock_actual|int }}
+                        </span>
+                        {% if p.stock_actual == 0 %}
+                        <span
+                            class="ml-2 bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-full shadow-sm">Sin
+                            stock</span>
+                        {% elif p.stock_actual <= 5 %} <span
+                            class="ml-2 bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-full shadow-sm">
+                            Stock bajo</span>
+                            {% endif %}
+                    </td>
+
+                    <td class="px-4 py-3 text-orange-500 font-semibold text-xs">
+                        {{ fecha(p.ultima_entrada) }}
+                    </td>
+                    <td class="px-4 py-3 text-gray-500 text-xs">
+                        {{ fecha(p.ultimo_descuento) }}
+                    </td>
+
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">Sin productos registrados.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

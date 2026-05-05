@@ -1,0 +1,125 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Clientes</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Directorio</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+
+        {{ macros.buscador(url_for('clientes.listado'), q, placeholder="Buscar por nombre o correo...") }}
+
+        <a href="{{ url_for('clientes.nuevo') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Cliente
+        </a>
+    </div>
+
+    {% if q %}
+    <div class="bg-orange-50/50 rounded-xl p-3 mb-4 border-l-4 border-orange-500">
+        <p class="text-xs text-orange-600 font-semibold">
+            Resultados para: <span class="font-black text-orange-700">{{ q }}</span>
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Nombre</th>
+                    <th class="px-4 py-3">Correo</th>
+                    <th class="px-4 py-3">Teléfono</th>
+                    <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Pedidos</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for c in clientes %}
+                <tr
+                    class="hover:bg-orange-50/50 transition-all duration-150 {% if not c.activo %}opacity-60{% endif %}">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ c.nombre }}</td>
+                    <td class="px-4 py-3 text-orange-600">{{ c.correo }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ c.telefono or '—' }}</td>
+                    <td class="px-4 py-3">
+                        {{ macros.badge_activo(c.activo) }}
+                    </td>
+                    <td class="px-4 py-3">
+                        {{ macros.badge_numero(c.total_pedidos) }}
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3 flex-wrap">
+
+                            {% if c.activo %}
+                            <a href="{{ url_for('clientes.historial', id=c.id_cliente) }}"
+                                class="text-xs font-bold text-purple-600 hover:text-purple-800 transition-colors">
+                                Historial
+                            </a>
+                            <a href="{{ url_for('clientes.editar', id=c.id_cliente) }}"
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                                Editar
+                            </a>
+                            <button type="button" onclick="abrirModal({{ c.id_cliente }}, '{{ c.nombre }}')"
+                                class="text-xs font-bold text-red-600 hover:text-red-800 transition-colors">
+                                Desactivar
+                            </button>
+                            {% else %}
+                            <form method="POST" action="{{ url_for('clientes.activar', id=c.id_cliente) }}"
+                                class="inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                    class="text-xs font-bold text-green-600 hover:text-green-800 transition-colors">
+                                    Activar
+                                </button>
+                            </form>
+                            {% endif %}
+
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                {% if q %}
+                {{ macros.empty_clientes(6, "No se encontraron clientes con '" ~ q ~ "'.") }}
+                {% else %}
+                {{ macros.empty_clientes(6, "Sin clientes registrados.") }}
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{{ macros.modal_confirmar(
+id_modal='modal-confirmar',
+titulo='Confirmar desactivación',
+mensaje='Vas a desactivar al cliente:',
+id_form='form-modal',
+texto_boton='Sí, desactivar'
+) }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModal(id, nombre) {
+        const modal = document.getElementById('modal-confirmar');
+
+        document.getElementById('modal-confirmar-nombre').textContent = nombre;
+
+        document.getElementById('form-modal').action = '/clientes/desactivar/' + id;
+
+        modal.classList.remove('hidden');
+    }
+</script>
+{% endblock %}

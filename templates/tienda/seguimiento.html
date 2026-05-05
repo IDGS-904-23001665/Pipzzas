@@ -1,0 +1,179 @@
+{% extends "tienda/layout.html" %}
+{% block title %}Seguimiento{% endblock %}
+
+{% block content %}
+<div class="relative min-h-screen py-12">
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100"></div>
+        <div class="absolute inset-0 opacity-5">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"
+                preserveAspectRatio="none">
+                <defs>
+                    <pattern id="pizza-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <circle cx="15" cy="15" r="4" fill="#f97316" opacity="0.3" />
+                        <circle cx="45" cy="30" r="3" fill="#ea580c" opacity="0.2" />
+                        <circle cx="25" cy="50" r="3.5" fill="#c2410c" opacity="0.15" />
+                        <circle cx="50" cy="10" r="2.5" fill="#f97316" opacity="0.25" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pizza-pattern)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="max-w-lg mx-auto px-4">
+        <div class="flex items-center gap-3 mb-6">
+            <a href="{{ url_for('tienda.inicio') }}"
+                class="text-orange-400 hover:text-orange-600 transition-all duration-200 p-2 rounded-full hover:bg-orange-50">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+            <div>
+                <div class="flex items-center gap-2">
+                    <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                    <h2 class="text-2xl font-black text-gray-800">Seguimiento de Pedido</h2>
+                </div>
+                {% if pedido %}<p class="text-xs text-orange-500 font-bold mt-1 ml-4">Pedido #{{ pedido.folio }}</p>{%
+                endif %}
+            </div>
+        </div>
+
+        {% if sin_pedidos_activos %}
+        <div class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-8 text-center mt-4">
+            <div
+                class="w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-10 h-10 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-black text-gray-800">No tienes pedidos en curso</h3>
+            <p class="text-gray-500 font-medium text-sm mt-2 mb-6">Parece que tu estómago está pidiendo una pizza.
+                Cuando ordenes una, podrás ver su estado en tiempo real aquí.</p>
+            <a href="{{ url_for('tienda.menu') }}"
+                class="inline-block bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-sm px-8 py-3.5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg">
+                Ir al Menú
+            </a>
+        </div>
+        {% endif %}
+
+        {% if pedido %}
+        {% if pedido.tipo_entrega == 'DOMICILIO' %}
+        {% set estados = [
+        ('NUEVO', 'Confirmado', 'Tu pedido ha sido recibido'),
+        ('PREPARANDO', 'En Preparación', 'Estamos preparando tu orden'),
+        ('EN_CAMINO', 'En Camino', 'Tu pedido está en camino'),
+        ('ENTREGADO', 'Entregado', 'Pedido entregado exitosamente'),
+        ] %}
+        {% else %}
+        {% set estados = [
+        ('NUEVO', 'Confirmado', 'Tu pedido ha sido recibido'),
+        ('PREPARANDO', 'En Preparación', 'Estamos preparando tu orden'),
+        ('ENTREGADO', 'Listo para recoger', 'Tu pedido está listo, pasa por él'),
+        ] %}
+        {% endif %}
+        {% set orden_estados = estados | map(attribute=0) | list %}
+        {% set idx_actual = orden_estados.index(pedido.estatus) if pedido.estatus in orden_estados else 0 %}
+
+        <div class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-6 mb-5">
+            <div class="relative">
+                <div class="absolute left-3 top-6 bottom-6 w-0.5 bg-orange-200"></div>
+                {% for key, label, desc in estados %}
+                {% set idx = loop.index0 %}
+                <div class="relative flex items-start gap-4 {% if not loop.last %}mb-6{% endif %}">
+                    <div class="shrink-0 z-10">
+                        {% if idx < idx_actual %} <div
+                            class="w-7 h-7 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-md">
+                            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
+                    </div>
+                    {% elif idx == idx_actual %}
+                    <div
+                        class="w-7 h-7 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center shadow-md animate-pulse">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    {% else %}
+                    <div class="w-7 h-7 border-2 border-orange-200 bg-white rounded-full"></div>
+                    {% endif %}
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <p
+                            class="font-black text-sm {% if idx <= idx_actual %}text-gray-800{% else %}text-gray-400{% endif %}">
+                            {{ label }}
+                        </p>
+                        {% if idx == idx_actual %}
+                        <span
+                            class="bg-gradient-to-r from-orange-100 to-orange-200 text-orange-600 text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">
+                            Actual
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p
+                        class="text-xs {% if idx <= idx_actual %}text-gray-500 font-medium{% else %}text-gray-300{% endif %}">
+                        {{ desc }}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div
+        class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-orange-500 rounded-2xl p-4 mb-5 flex items-center gap-3 shadow-md">
+        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <div>
+            <p class="font-black text-gray-800 text-sm">Tiempo Estimado</p>
+            <p class="text-orange-600 text-xs font-black">
+                {{ '30-45 minutos' if pedido.tipo_entrega == 'DOMICILIO' else '15-20 minutos' }}
+            </p>
+        </div>
+    </div>
+
+    {% if detalles %}
+    <div class="bg-white rounded-3xl shadow-2xl border border-orange-100 p-5 mb-5">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-100">
+            <div class="w-1 h-4 bg-orange-500 rounded-full"></div>
+            <h3 class="font-black text-gray-800 text-sm uppercase tracking-wider">Detalles del Pedido</h3>
+        </div>
+        {% for d in detalles %}
+        <div class="flex justify-between text-sm py-2">
+            <span class="font-semibold text-gray-600">{{ d.nombre }} <span class="text-orange-500">x{{ d.cantidad
+                    }}</span></span>
+            <span class="font-black text-gray-700">${{ '%.2f'|format(d.subtotal_linea|float) }}</span>
+        </div>
+        {% endfor %}
+        <div class="border-t-2 border-orange-100 pt-3 mt-2 flex justify-between">
+            <span class="font-black text-gray-800">Total</span>
+            <span class="font-black text-orange-600 text-lg">${{ '%.2f'|format(pedido.total|float) }}</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('tienda.inicio') }}"
+        class="block w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-sm py-3.5 rounded-2xl text-center transition-all duration-300 transform hover:scale-105 shadow-md">
+        Volver al Inicio
+    </a>
+    {% endif %}
+</div>
+</div>
+
+{% if pedido and pedido.estatus not in ('ENTREGADO', 'CANCELADO') %}
+{% block extra_js %}
+<script>
+    setTimeout(() => location.reload(), 30000);
+</script>
+{% endblock %}
+{% endif %}
+
+{% endblock %}

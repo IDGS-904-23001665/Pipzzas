@@ -1,0 +1,129 @@
+{% import "macros.html" as macro %}
+{% extends "layout.html" %}
+{% block title %}Compras{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Inventario</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Compras</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="flex gap-2 mb-6 bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-orange-100 p-2 w-fit">
+    <a href="{{ url_for('materias_primas.listado') }}" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              text-gray-600 hover:bg-orange-50 hover:text-orange-600">
+        Inventario
+    </a>
+    <a href="{{ url_for('compras.listado') }}" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200
+              bg-orange-500 text-white shadow-md">
+        Compras
+    </a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+
+        <form method="GET" action="{{ url_for('compras.listado') }}"
+            class="flex items-center gap-2 w-full sm:max-w-2xl flex-wrap">
+            <div class="relative flex-1 min-w-[160px]">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+                    </svg>
+                </div>
+                <input type="text" name="q" value="{{ q }}" placeholder="Buscar por folio o proveedor..." class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                           focus:ring-orange-500 focus:border-orange-500 block w-full pl-10 p-3 outline-none
+                           transition-all duration-200 placeholder:text-orange-300">
+            </div>
+            <select name="estado" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+                       focus:ring-orange-500 focus:border-orange-500 p-3 outline-none
+                       transition-all duration-200 cursor-pointer hover:border-orange-300">
+                <option value="">Todos los estados</option>
+                <option value="PENDIENTE" {% if estado=='PENDIENTE' %}selected{% endif %}>Pendiente</option>
+                <option value="CONFIRMADA" {% if estado=='CONFIRMADA' %}selected{% endif %}>Confirmada</option>
+                <option value="CANCELADA" {% if estado=='CANCELADA' %}selected{% endif %}>Cancelada</option>
+            </select>
+            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold
+                           rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+                Buscar
+            </button>
+            {% if q or estado %}
+            <a href="{{ url_for('compras.listado') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold
+                      rounded-xl px-4 py-3 transition-all duration-200">
+                Limpiar
+            </a>
+            {% endif %}
+        </form>
+
+        {% if current_user.rol.nombre == 'ADMINISTRADOR' %}
+        <a href="{{ url_for('compras.nueva') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nueva Compra
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Folio</th>
+                    <th class="px-4 py-3">Proveedor</th>
+                    <th class="px-4 py-3">Fecha</th>
+                    <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Total</th>
+                    <th class="px-4 py-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for c in compras %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3 font-mono text-xs font-bold text-orange-600 bg-orange-50/30 rounded-l-lg">
+                        {{ c.folio or '—' }}
+                    </td>
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ c.proveedor }}</td>
+                    <td class="px-4 py-3 text-orange-500 text-xs font-semibold">
+                        {% if c.fecha %}
+                        {% if c.fecha is string %}{{ c.fecha[:16] }}
+                        {% else %}{{ c.fecha.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        {{ macro.badge_estado(c.estado) }}
+                    </td>
+                    <td class="px-4 py-3 font-black text-orange-600">
+                        ${{ '%.2f'|format(c.costo_total|float) }}
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="{{ url_for('compras.detalle', id=c.id_compra) }}"
+                            class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                            Ver detalle
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">Sin compras registradas.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

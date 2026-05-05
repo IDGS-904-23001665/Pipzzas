@@ -1,0 +1,48 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}{{ titulo }} | Clientes {% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Clientes</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Registro</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-8 backdrop-blur-sm">
+
+    <div class="flex items-center gap-3 mb-6 pb-3 border-b-2 border-orange-200">
+        <div class="w-1 h-8 bg-orange-500 rounded-full"></div>
+        <h3 class="text-xl font-black text-gray-800">{{ titulo }}</h3>
+    </div>
+
+    <form method="POST" class="space-y-6" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {{ macros.input_field(form.nombre, placeholder="Ej: Juan Pérez") }}
+
+        {{ macros.input_field(form.telefono, placeholder="10 dígitos - Ej: 5551234567") }}
+
+        {{ macros.input_field(form.correo, placeholder="ejemplo@correo.com") }}
+
+        <p class="mt-2 text-xs text-orange-500 flex items-center gap-1">
+            <span class="inline-block w-1 h-1 bg-orange-400 rounded-full"></span>
+            El correo debe ser único — no puede repetirse entre clientes.
+        </p>
+
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                       text-sm rounded-xl px-6 py-3 transition-all duration-200 
+                       shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                Guardar Cliente
+            </button>
+
+            <a href="{{ url_for('clientes.listado') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold
+                  text-sm rounded-xl px-6 py-3 transition-all duration-200 
+                  hover:shadow-md">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

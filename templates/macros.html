@@ -1,0 +1,214 @@
+{% macro badge_estado(estado) %}
+{% if estado in ('CONFIRMADO', 'CONFIRMADA', 'COMPLETADA', 'ENTREGADO', 'ATENDIDA') %}
+<span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    {{ estado | replace('_', ' ') | capitalize }}
+</span>
+
+{% elif estado in ('PENDIENTE', 'NUEVO', 'PREPARANDO', 'EN_PREPARACION') %}
+<span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    {{ estado | replace('_', ' ') | capitalize }}
+</span>
+
+{% elif estado in ('CANCELADA', 'CANCELADO') %}
+<span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    {{ estado | capitalize }}
+</span>
+
+{% elif estado in ('EN_CAMINO', 'EN_PROCESO') %}
+<span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    {{ estado | replace('_', ' ') | capitalize }}
+</span>
+
+{% elif estado == 'DISPONIBLE' %}
+<span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    Disponible
+</span>
+
+{% elif estado == 'OCUPADO' %}
+<span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    Ocupado
+</span>
+
+{% elif estado == 'ACTIVO' %}
+<span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    Activo
+</span>
+
+{% elif estado == 'INACTIVO' %}
+<span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    Inactivo
+</span>
+
+{% else %}
+<span class="bg-gray-100 text-gray-600 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+    {{ estado }}
+</span>
+{% endif %}
+{% endmacro %}
+
+
+{% macro badge_activo(activo) %}
+{% if activo %}
+<span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    Activo
+</span>
+{% else %}
+<span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    Inactivo
+</span>
+{% endif %}
+{% endmacro %}
+
+
+{% macro modal_confirmar(id_modal='modal-confirmar', titulo='¿Confirmar acción?', mensaje='', id_form='form-modal',
+texto_boton='Sí, confirmar') %}
+<div id="{{ id_modal }}"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-black text-gray-800">{{ titulo }}</h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-5">
+            {{ mensaje }}
+            <span id="{{ id_modal }}-nombre" class="font-bold text-orange-600"></span>
+        </p>
+        <div class="flex gap-3 justify-end">
+            <button type="button" onclick="document.getElementById('{{ id_modal }}').classList.add('hidden')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                           text-sm rounded-xl px-5 py-2.5 transition-all duration-200">
+                Cancelar
+            </button>
+            <form id="{{ id_form }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold
+                               text-sm rounded-xl px-5 py-2 transition-all duration-200 shadow-md">
+                    {{ texto_boton }}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+
+{% macro acciones_tabla(url_editar, url_desactivar, url_activar, activo, nombre, id_modal='modal-confirmar') %}
+<div class="flex items-center gap-3 flex-wrap">
+    {% if url_editar %}
+    <a href="{{ url_editar }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+        Editar
+    </a>
+    {% endif %}
+    {% if activo and url_desactivar %}
+    <button type="button" onclick="abrirModal('{{ url_desactivar }}', '{{ nombre }}', '{{ id_modal }}')"
+        class="text-xs font-bold text-red-600 hover:text-red-800 transition-colors">
+        Desactivar
+    </button>
+    {% elif not activo and url_activar %}
+    <form method="POST" action="{{ url_activar }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="text-xs font-bold text-green-600 hover:text-green-800 transition-colors">
+            Activar
+        </button>
+    </form>
+    {% endif %}
+</div>
+{% endmacro %}
+
+
+{% macro buscador(url_action, valor_q, placeholder='Buscar...', nombre_extra=None, valor_extra=None) %}
+<form method="GET" action="{{ url_action }}" class="flex items-center gap-2 w-full sm:max-w-md">
+
+    {% if nombre_extra and valor_extra %}
+    <input type="hidden" name="{{ nombre_extra }}" value="{{ valor_extra }}">
+    {% endif %}
+
+    <div class="relative flex-1">
+        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+            <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+            </svg>
+        </div>
+
+        <input type="text" name="q" value="{{ valor_q }}" placeholder="{{ placeholder }}" class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+       focus:ring-orange-500 focus:border-orange-500 block w-full pl-10 p-3 outline-none
+       transition-all duration-200 placeholder:text-orange-300">
+    </div>
+
+    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold
+                   rounded-xl px-5 py-3 transition-all duration-200 shadow-md hover:shadow-lg">
+        Buscar
+    </button>
+
+    {% if valor_q %}
+    <a href="{{ url_action }}" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold
+              rounded-xl px-4 py-3 transition-all duration-200">
+        Limpiar
+    </a>
+    {% endif %}
+</form>
+{% endmacro %}
+
+
+{% macro fecha(valor) %}
+{% if valor %}
+{% if valor is string %}{{ valor[:16] }}
+{% else %}{{ valor.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+{% else %}—{% endif %}
+{% endmacro %}
+
+
+{% macro input_field(field, placeholder="") %}
+<div class="group">
+    <label class="block mb-2 text-sm font-bold text-gray-700">
+        {{ field.label.text }}
+        {% if field.flags.required %}
+        <span class="text-orange-500">*</span>
+        {% endif %}
+    </label>
+
+    {{ field(
+    class="bg-orange-50 border-2 border-orange-200 text-gray-800 text-sm rounded-xl
+    focus:ring-orange-500 focus:border-orange-500 block w-full p-3 outline-none
+    transition-all duration-200 group-hover:border-orange-300",
+    placeholder=placeholder
+    ) }}
+
+    {% for error in field.errors %}
+    <p class="mt-1 text-xs text-red-500 font-semibold flex items-center gap-1">
+        <span class="inline-block w-1 h-1 bg-red-500 rounded-full"></span>
+        {{ error }}
+    </p>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+
+{% macro badge_numero(valor) %}
+<span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+    {{ valor }}
+</span>
+{% endmacro %}
+
+
+{% macro empty_clientes(colspan, mensaje) %}
+<tr>
+    <td colspan="{{ colspan }}" class="px-4 py-12 text-center">
+        <div class="flex flex-col items-center gap-2">
+            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <p class="text-orange-500 font-semibold text-sm">
+                {{ mensaje }}
+            </p>
+        </div>
+    </td>
+</tr>
+{% endmacro %}

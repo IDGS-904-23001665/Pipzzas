@@ -1,0 +1,257 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Pedidos en Sucursal{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Pedidos</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Sucursal</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-full">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <form method="get" action="{{ url_for('pedidos.listado') }}" class="flex-1 max-w-md">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-orange-400" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+                </svg>
+                <input type="text" name="q" value="{{ q }}" placeholder="Buscar pedido, cliente, mesa…" class="pl-10 pr-4 py-2.5 w-full bg-orange-50 border-2 border-orange-200 rounded-xl text-sm
+                              focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500
+                              transition-all duration-200 placeholder:text-orange-300">
+            </div>
+        </form>
+
+        <a href="{{ url_for('pedidos.nuevo') }}"
+            class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600
+                  text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo Pedido
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl border border-orange-100 overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead
+                class="bg-orange-50 text-xs uppercase text-orange-700 font-extrabold tracking-wide border-b-2 border-orange-200">
+                <tr>
+                    <th class="px-4 py-3 text-left">Pedido</th>
+                    <th class="px-4 py-3 text-left">Mesa</th>
+                    <th class="px-4 py-3 text-left">Cliente</th>
+                    <th class="px-4 py-3 text-left">Hora</th>
+                    <th class="px-4 py-3 text-right">Total</th>
+                    <th class="px-4 py-3 text-center">Estado</th>
+                    <th class="px-4 py-3 text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for p in pedidos %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3 font-mono font-bold text-orange-600">{{ p.folio }}</td>
+                    <td class="px-4 py-3 text-gray-700 font-semibold">
+                        {% if p.mesa %}Mesa {{ p.mesa }}{% else %}<span class="text-gray-400">—</span>{% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-semibold text-gray-800">{{ p.cliente }}</td>
+                    <td class="px-4 py-3 text-orange-500 font-semibold">
+                        {{ p.fecha.strftime('%H:%M') if p.fecha else '—' }}
+                    </td>
+                    <td class="px-4 py-3 text-right font-black text-orange-600">
+                        ${{ '%.2f'|format(p.total|float) }}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        {{ macros.badge_estado(p.estado) }}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            <a href="{{ url_for('pedidos.detalle', id=p.id_pedido) }}"
+                                class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                                Ver Detalle
+                            </a>
+
+                            {% if p.estado not in ('ENTREGADO', 'CANCELADO') %}
+                            <button onclick="openEstadoModal({{ p.id_pedido }}, '{{ p.folio }}', '{{ p.estado }}')"
+                                class="text-xs bg-orange-500 hover:bg-orange-600 text-white
+                                           px-3 py-1.5 rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-md">
+                                Cambiar Estado
+                            </button>
+
+                            <button type="button" onclick="abrirModalCancelar('{{ p.id_pedido }}', '{{ p.folio }}')"
+                                class="text-xs bg-red-500 hover:bg-red-600 text-white
+                                           px-3 py-1.5 rounded-lg font-bold transition-all duration-200 shadow-sm hover:shadow-md">
+                                Cancelar
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <p class="text-orange-500 font-semibold text-sm">
+                                No hay pedidos registrados{% if q %} para "{{ q }}"{% endif %}.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="modalEstado" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 transform transition-all duration-300 scale-100">
+        <div class="flex items-center gap-2 mb-4 pb-2 border-b-2 border-orange-200">
+            <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+            <h2 class="text-lg font-black text-gray-800">Actualizar Estado</h2>
+        </div>
+        <div class="bg-orange-50/50 rounded-xl px-4 py-3 mb-5 text-sm border-l-4 border-orange-500">
+            <p class="text-gray-600 font-semibold" id="modalPedidoInfo">—</p>
+        </div>
+
+        <form method="post" id="formEstado">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="estado" id="estadoSeleccionado">
+
+            <div class="flex flex-col gap-3 mb-6" id="estadoOpciones">
+                <button type="button" data-estado="ENTREGADO" class="estado-btn w-full text-sm font-bold py-3 px-4 rounded-xl border-2
+                               border-green-300 bg-green-50 text-green-700 hover:bg-green-100
+                               cursor-pointer transition-all duration-200 text-left flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <div>
+                        <span class="block font-bold">Entregado</span>
+                        <span class="text-xs font-normal text-green-600">El pedido fue entregado al cliente</span>
+                    </div>
+                </button>
+
+                <button type="button" data-estado="CANCELADO" class="estado-btn w-full text-sm font-bold py-3 px-4 rounded-xl border-2
+                               border-red-300 bg-red-50 text-red-700 hover:bg-red-100
+                               cursor-pointer transition-all duration-200 text-left flex items-center gap-3">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    <div>
+                        <span class="block font-bold">Cancelado</span>
+                        <span class="text-xs font-normal text-red-600">El pedido fue cancelado</span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeEstadoModal()"
+                    class="px-5 py-2.5 text-sm border-2 border-orange-200 rounded-xl hover:bg-orange-50 font-semibold transition-all duration-200">
+                    Cerrar
+                </button>
+                <button type="submit" class="px-5 py-2.5 text-sm bg-orange-500 hover:bg-orange-600 text-white
+                               font-bold rounded-xl transition-all duration-200 shadow-md hover:shadow-lg">
+                    Actualizar Estado
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modalCancelar" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+        <div class="flex items-center gap-2 mb-4">
+            <div class="w-1 h-5 bg-red-500 rounded-full"></div>
+            <h2 class="text-lg font-black text-gray-800">Cancelar Pedido</h2>
+        </div>
+        <p id="textoCancelar" class="text-sm text-gray-600 mb-6">
+            ¿Seguro que deseas cancelar este pedido?
+        </p>
+        <form id="formCancelar" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="flex gap-3">
+                <button type="submit"
+                    class="flex-1 bg-red-500 hover:bg-red-600 text-white text-sm font-bold py-3 rounded-xl shadow-md">
+                    Sí, cancelar
+                </button>
+                <button type="button" onclick="cerrarModalCancelar()"
+                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-semibold py-3 rounded-xl">
+                    No, volver
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedEstado = null;
+
+    function openEstadoModal(id, folio, estadoActual) {
+        selectedEstado = null;
+        document.getElementById('estadoSeleccionado').value = '';
+        document.getElementById('modalPedidoInfo').textContent =
+            'Pedido ' + folio + ' — Estado actual: ' + estadoActual.replace('_', ' ');
+        document.getElementById('formEstado').action = '/pedidos/' + id + '/estado';
+
+        document.querySelectorAll('.estado-btn').forEach(btn => {
+            btn.classList.remove('ring-2', 'ring-offset-1');
+        });
+
+        document.getElementById('modalEstado').classList.remove('hidden');
+    }
+
+    function closeEstadoModal() {
+        document.getElementById('modalEstado').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.estado-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            selectedEstado = this.dataset.estado;
+            document.getElementById('estadoSeleccionado').value = selectedEstado;
+
+            document.querySelectorAll('.estado-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-offset-1', 'ring-green-400', 'ring-red-400');
+            });
+
+            const color = selectedEstado === 'ENTREGADO' ? 'ring-green-400' : 'ring-red-400';
+            this.classList.add('ring-2', 'ring-offset-1', color);
+        });
+    });
+
+    document.getElementById('formEstado').addEventListener('submit', function (e) {
+        if (!selectedEstado) {
+            e.preventDefault();
+            alert('Selecciona un nuevo estado antes de continuar.');
+        }
+    });
+
+    document.getElementById('modalEstado').addEventListener('click', function (e) {
+        if (e.target === this) closeEstadoModal();
+    });
+
+    function abrirModalCancelar(id, folio) {
+        document.getElementById('formCancelar').action = '/pedidos/' + id + '/cancelar';
+        document.getElementById('textoCancelar').innerHTML =
+            '¿Seguro que deseas cancelar el pedido <strong>' + folio + '</strong>?';
+        document.getElementById('modalCancelar').classList.remove('hidden');
+    }
+
+    function cerrarModalCancelar() {
+        document.getElementById('modalCancelar').classList.add('hidden');
+    }
+
+    document.getElementById('modalCancelar').addEventListener('click', function (e) {
+        if (e.target === this) cerrarModalCancelar();
+    });
+</script>
+{% endblock %}

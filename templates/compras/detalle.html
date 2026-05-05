@@ -1,0 +1,167 @@
+{% import "macros.html" as macros %}
+{% extends "layout.html" %}
+{% block title %}Compra {{ compra.folio }}{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Compras</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Detalle</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="bg-gradient-to-r from-white to-orange-50 rounded-2xl shadow-lg border-l-4 border-orange-500 p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3 mb-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-orange-500 uppercase tracking-wide">Folio</span>
+                    <h3 class="text-xl font-black text-gray-800 font-mono">
+                        {{ compra.folio or '—' }}
+                    </h3>
+                </div>
+                {{ macros.badge_estado(compra.estado) }}
+            </div>
+            <div class="space-y-1 mt-2">
+                <p class="text-sm text-gray-700">
+                    <span class="font-bold text-orange-600">Proveedor:</span>
+                    <span class="font-semibold text-gray-800">{{ compra.proveedor.nombre }}</span>
+                </p>
+                <p class="text-sm text-gray-700">
+                    <span class="font-bold text-orange-600">Fecha:</span>
+                    <span class="text-gray-600">
+                        {{ macros.fecha(compra.fecha) }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        {% if current_user.rol.nombre == 'ADMINISTRADOR' %}
+        <div class="flex gap-3 flex-wrap">
+
+            {% if compra.estado == 'PENDIENTE' %}
+            <form method="POST" action="{{ url_for('compras.confirmar', id=compra.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold
+                               text-sm rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+                    Confirmar compra
+                </button>
+            </form>
+            {% endif %}
+
+            {% if compra.estado != 'CANCELADA' %}
+            <button type="button" onclick="abrirModal({{ compra.id }}, '{{ compra.proveedor.nombre }}')"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold text-sm rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+                Cancelar compra
+            </button>
+            {% endif %}
+
+            <a href="{{ url_for('compras.listado') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                      text-sm rounded-xl px-5 py-2.5 transition-all duration-200">
+                Volver
+            </a>
+        </div>
+
+        {% else %}
+        <a href="{{ url_for('compras.listado') }}" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white
+                  text-sm font-bold rounded-xl px-5 py-2.5 transition-all duration-200 shadow-md hover:shadow-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Volver
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6">
+    <div class="flex items-center gap-2 mb-5 pb-3 border-b-2 border-orange-200">
+        <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+        <h4 class="text-lg font-black text-gray-800">Insumos de esta compra</h4>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border-2 border-orange-200 shadow-inner">
+        <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-orange-700 uppercase bg-orange-50 border-b-2 border-orange-200">
+                <tr class="font-extrabold">
+                    <th class="px-4 py-3">Insumo</th>
+                    <th class="px-4 py-3">Cant. compra</th>
+                    <th class="px-4 py-3">Unidad compra</th>
+                    <th class="px-4 py-3">Equivalencia</th>
+                    <th class="px-4 py-3">Cant. base</th>
+                    <th class="px-4 py-3">Unidad base</th>
+                    <th class="px-4 py-3">Costo unit.</th>
+                    <th class="px-4 py-3">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100">
+                {% for d in detalles %}
+                <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                    <td class="px-4 py-3 font-bold text-gray-800">{{ d.materia }}</td>
+                    <td class="px-4 py-3 font-semibold">{{ '%.2f'|format(d.cantidad_comprada|float) }}</td>
+                    <td class="px-4 py-3 text-orange-600">{{ d.unidad_compra }}</td>
+                    <td class="px-4 py-3 text-gray-500">{{ d.equivalencia_unidad_base }}</td>
+                    <td class="px-4 py-3 font-bold text-gray-800">
+                        {{ '%.2f'|format(d.cantidad_base|float) }}
+                    </td>
+                    <td class="px-4 py-3 text-orange-600">{{ d.unidad_base }}</td>
+                    <td class="px-4 py-3 text-gray-600">${{ '%.2f'|format(d.costo_unitario|float) }}</td>
+                    <td class="px-4 py-3 font-bold text-orange-600">${{ '%.2f'|format(d.subtotal|float) }}</td>
+                </tr>
+                {% else %}
+                {{ macros.empty_tabla(8, 'Sin insumos registrados.') }}
+                {% endfor %}
+            </tbody>
+            <tfoot class="bg-orange-50/50 border-t-2 border-orange-200">
+                <tr class="text-base">
+                    <td colspan="7" class="px-4 py-3 text-right font-black text-gray-800">
+                        Total
+                    </td>
+                    <td class="px-4 py-3 font-black text-orange-600 text-lg">
+                        ${{ '%.2f'|format(compra.costo_total|float) }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    {% if compra.estado == 'CONFIRMADA' %}
+    <div class="mt-4 bg-green-50 rounded-xl p-3 border-l-4 border-green-500">
+        <p class="text-xs text-green-700 font-bold flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Esta compra fue confirmada — el inventario fue actualizado automáticamente.
+        </p>
+    </div>
+    {% elif compra.estado == 'CANCELADA' %}
+    <div class="mt-4 bg-red-50 rounded-xl p-3 border-l-4 border-red-500">
+        <p class="text-xs text-red-700 font-bold flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Esta compra fue cancelada. Si estaba confirmada, el inventario fue revertido.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+{{ macros.modal_confirmar(
+id_modal='modal-confirmar',
+titulo='Cancelar compra',
+mensaje='Vas a cancelar la compra de',
+id_form='form-modal',
+texto_boton='Sí, cancelar'
+) }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function abrirModal(id, nombre) {
+        document.getElementById('modal-confirmar-nombre').textContent = nombre;
+        document.getElementById('form-modal').action = '/compras/' + id + '/cancelar';
+        document.getElementById('modal-confirmar').classList.remove('hidden');
+    }
+</script>
+{% endblock %}

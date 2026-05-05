@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipzzas — Acceso denegado</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pipzzas: {
+                            50: '#fff7ed',
+                            600: '#f97316',
+                            700: '#ea580c',
+                            800: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gradient-to-br from-orange-50 to-amber-50 antialiased min-h-screen flex items-center justify-center">
+    <div
+        class="bg-white rounded-2xl shadow-2xl border border-orange-100 p-12 text-center max-w-md mx-auto transform transition-all duration-300 hover:scale-105">
+
+        <div class="flex justify-center mb-6">
+            <div class="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center">
+                <svg class="w-12 h-12 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+        </div>
+
+        <p class="text-8xl font-black text-orange-500 mb-2">403</p>
+        <div class="w-16 h-0.5 bg-orange-300 mx-auto my-4 rounded-full"></div>
+        <p class="text-gray-600 font-semibold text-base mb-6">No tienes permiso para acceder a esta página.</p>
+
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard.dashboard') }}" class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600
+                  text-white font-bold text-sm rounded-xl px-6 py-3 transition-all duration-200 
+                  shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Volver al inicio
+        </a>
+        {% else %}
+        <a href="{{ url_for('seguridad.login') }}" class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600
+                  text-white font-bold text-sm rounded-xl px-6 py-3 transition-all duration-200 
+                  shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            Iniciar sesión
+        </a>
+        {% endif %}
+
+        <p class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider mt-6">
+            Pipzzas — Sistema de gestión interna
+        </p>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+</body>
+
+</html>

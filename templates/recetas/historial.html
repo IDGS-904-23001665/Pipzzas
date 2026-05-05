@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+{% from 'macros.html' import fecha %}
+{% block title %}Historial — {{ receta.producto.nombre }}{% endblock %}
+{% block page_title %}
+<div class="flex items-center gap-2">
+    <span>Recetas</span>
+    <span class="text-sm bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Historial</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="flex justify-center">
+    <div class="bg-white rounded-2xl shadow-xl border border-orange-100 p-6 w-full max-w-3xl">
+
+        <div class="flex items-center justify-between mb-6 pb-3 border-b-2 border-orange-200">
+            <div>
+                <div class="flex items-center gap-2">
+                    <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                    <h3 class="text-lg font-black text-gray-800">
+                        Historial — {{ receta.producto.nombre }}
+                    </h3>
+                </div>
+                <p class="text-xs text-orange-500 font-semibold mt-1 ml-4">
+                    Versiones anteriores de ingredientes
+                </p>
+            </div>
+            <a href="{{ url_for('recetas.editar', id=receta.id) }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700
+                      font-bold text-sm rounded-xl px-4 py-2.5 transition-all duration-200 hover:shadow-md">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Volver
+            </a>
+        </div>
+
+        {% if entradas %}
+        <div class="space-y-4">
+            {% for entrada in entradas %}
+            <div class="border-2 border-orange-100 rounded-xl p-4 hover:shadow-md transition-all duration-200">
+
+                <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+
+                        {% if entrada.accion == 'INGREDIENTE_AGREGADO' %}
+                        <span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            Ingrediente agregado
+                        </span>
+                        {% elif entrada.accion == 'INGREDIENTE_EDITADO' %}
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            Cantidad editada
+                        </span>
+                        {% elif entrada.accion == 'INGREDIENTE_ELIMINADO' %}
+                        <span class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            Ingrediente eliminado
+                        </span>
+                        {% elif entrada.accion == 'RECETA_EDITADA' %}
+                        <span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            Receta editada
+                        </span>
+                        {% endif %}
+
+                        <span class="text-xs text-gray-500 font-semibold">
+                            por <span class="font-bold text-orange-600">
+                                {{ entrada.usuario.nombre_completo if entrada.usuario else '—' }}
+                            </span>
+                        </span>
+                    </div>
+                    ¿
+                    <span class="text-xs text-orange-500 font-semibold">
+                        {{ fecha(entrada.fecha) }}
+                    </span>
+                </div>
+
+                {% if entrada.snapshot_json %}
+                {% set snapshot = entrada.snapshot_json | from_json %}
+                {% if snapshot %}
+                <div class="overflow-x-auto rounded-xl border-2 border-orange-200 mt-3">
+                    <table class="w-full text-xs text-left text-gray-700">
+                        <thead class="bg-orange-50 border-b-2 border-orange-200
+                                      text-orange-700 uppercase font-extrabold">
+                            <tr>
+                                <th class="px-3 py-2">Ingrediente</th>
+                                <th class="px-3 py-2">Cantidad</th>
+                                <th class="px-3 py-2">Unidad</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-orange-100">
+                            {% for item in snapshot %}
+                            <tr class="hover:bg-orange-50/50 transition-all duration-150">
+                                <td class="px-3 py-2 font-bold text-gray-800">{{ item.nombre }}</td>
+                                <td class="px-3 py-2 font-semibold text-gray-700">{{ item.cantidad }}</td>
+                                <td class="px-3 py-2 text-orange-500 font-semibold">{{ item.unidad }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% endif %}
+
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="text-center py-12">
+            <div class="flex flex-col items-center gap-2">
+                <svg class="w-12 h-12 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                             M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <p class="text-orange-500 font-semibold text-sm">
+                    Sin historial de modificaciones todavía.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
